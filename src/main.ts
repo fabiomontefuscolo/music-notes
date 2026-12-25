@@ -1,10 +1,8 @@
+import './style.css';
 import { bindKeyboardInstrument } from './app';
 import { renderInstrumentPage } from './page';
 
 const app = document.querySelector<HTMLElement>('#app');
+const view = app ? renderInstrumentPage(app) : undefined;
 
-if (app) {
-  renderInstrumentPage(app);
-}
-
-bindKeyboardInstrument(window);
+bindKeyboardInstrument(window, undefined, view);

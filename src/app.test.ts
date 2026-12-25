@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bindKeyboardInstrument } from './app';
+import { renderInstrumentPage } from './page';
 import { getFrequency, getPitchForKey } from './pitch';
 import { FakeAudioContext } from './test/fake-audio-context';
 
@@ -8,6 +9,9 @@ let cleanup: (() => void) | undefined;
 afterEach(() => {
   cleanup?.();
   cleanup = undefined;
+  document.body.replaceChildren();
+  if (vi.isFakeTimers()) expect(vi.getTimerCount()).toBe(0);
+  vi.useRealTimers();
 });
 
 function setup(state: AudioContextState = 'running') {
@@ -18,6 +22,21 @@ function setup(state: AudioContextState = 'running') {
   return { context, contextFactory };
 }
 
+function setupVisualIntegration() {
+  vi.useFakeTimers();
+  const context = new FakeAudioContext();
+  context.state = 'running';
+  const root = document.createElement('main');
+  document.body.append(root);
+  const view = renderInstrumentPage(root);
+  const unbind = bindKeyboardInstrument(window, () => context.asAudioContext(), view);
+  cleanup = () => {
+    unbind();
+    root.remove();
+  };
+  return { root };
+}
+
 function key(type: 'keydown' | 'keyup', value: string, init: KeyboardEventInit = {}) {
   window.dispatchEvent(new KeyboardEvent(type, { key: value, ...init }));
 }
@@ -26,6 +45,13 @@ function frequency(value: string) {
   const pitch = getPitchForKey(value);
   if (!pitch) throw new Error(`Missing test pitch: ${value}`);
   return getFrequency(pitch);
+}
+
+function activeNoteNames(root: HTMLElement): Array<string | null> {
+  return Array.from(
+    root.querySelectorAll<HTMLElement>('[data-note-state="active"]'),
+    (element) => element.textContent,
+  );
 }
 
 function clearEnvelopes(context: FakeAudioContext) {
@@ -190,5 +216,101 @@ describe('keyboard browser wiring', () => {
     window.dispatchEvent(new Event('blur'));
 
     expect(contextFactory).not.toHaveBeenCalled();
+  });
+});
+
+describe('now-playing browser integration', () => {
+  it('shows a mapped accidental and restores a replayed note during its fade', () => {
+    const { root } = setupVisualIntegration();
+    const idle = root.querySelector<HTMLElement>('[data-idle]');
+    expect(idle?.hidden).toBe(false);
+
+    key('keydown', 'w');
+    const originalNote = root.querySelector<HTMLElement>('[data-midi="61"]');
+    expect(activeNoteNames(root)).toEqual(['C#4']);
+    expect(idle?.hidden).toBe(true);
+
+    key('keyup', 'w');
+    expect(activeNoteNames(root)).toEqual([]);
+    vi.advanceTimersByTime(60);
+    key('keydown', 'w');
+    vi.advanceTimersByTime(120);
+
+    expect(root.querySelector<HTMLElement>('[data-midi="61"]')).toBe(originalNote);
+    expect(activeNoteNames(root)).toEqual(['C#4']);
+    key('keyup', 'w');
+    vi.advanceTimersByTime(120);
+    expect(idle?.hidden).toBe(false);
+  });
+
+  it('updates chords in pitch order and releases only their own labels', () => {
+    const { root } = setupVisualIntegration();
+    key('keydown', 'd');
+    key('keydown', 'a');
+    key('keydown', 's');
+    expect(activeNoteNames(root)).toEqual(['C4', 'D4', 'E4']);
+
+    key('keyup', 's');
+
+    expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+    expect(root.querySelector('[data-midi="62"]')?.getAttribute('data-note-state')).toBe(
+      'released',
+    );
+    vi.advanceTimersByTime(120);
+    expect(root.querySelector('[data-midi="62"]')).toBeNull();
+    expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+  });
+
+  it('fades every label on blur and stays idle after focus returns', () => {
+    const { root } = setupVisualIntegration();
+    key('keydown', 'a');
+    key('keydown', 's');
+
+    window.dispatchEvent(new Event('blur'));
+
+    expect(activeNoteNames(root)).toEqual([]);
+    vi.advanceTimersByTime(120);
+    expect(root.querySelectorAll('[data-midi]')).toHaveLength(0);
+    expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(false);
+
+    window.dispatchEvent(new Event('focus'));
+    key('keyup', 'a');
+    key('keyup', 's');
+    expect(activeNoteNames(root)).toEqual([]);
+    expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(false);
+  });
+
+  it('does not alter the displayed note for repeat, modified, or unmapped input', () => {
+    const { root } = setupVisualIntegration();
+    key('keydown', 'a');
+    const originalNote = root.querySelector<HTMLElement>('[data-midi="60"]');
+
+    key('keydown', 'a', { repeat: true });
+    key('keydown', 's', { ctrlKey: true });
+    key('keydown', 's', { metaKey: true });
+    key('keydown', 's', { altKey: true });
+    key('keydown', 'z');
+    key('keyup', 'z');
+
+    expect(activeNoteNames(root)).toEqual(['C4']);
+    expect(root.querySelector<HTMLElement>('[data-midi="60"]')).toBe(originalNote);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('destroys the view and ignores later events when cleaned up', () => {
+    const { root } = setupVisualIntegration();
+    key('keydown', 'a');
+    expect(activeNoteNames(root)).toEqual(['C4']);
+
+    cleanup?.();
+    cleanup = undefined;
+    key('keyup', 'a');
+    key('keydown', 's');
+    window.dispatchEvent(new Event('blur'));
+
+    expect(activeNoteNames(root)).toEqual([]);
+    expect(root.querySelectorAll('[data-midi]')).toHaveLength(0);
+    expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

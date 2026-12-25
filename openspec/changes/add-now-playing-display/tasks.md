@@ -15,8 +15,8 @@
 
 ## 3. Browser Integration
 
-- [ ] 3.1 Add failing `src/app.test.ts` integration cases using the real page view for mapped keydown, chord updates, independent keyup, blur, ignored repeat/modifier/unmapped input, and cleanup preventing later view updates; verify `npm test -- --run src/app.test.ts` fails because the binding does not connect an observer.
-- [ ] 3.2 Add the optional view observer and subscription cleanup in `src/app.ts`, compose the view and binding in `src/main.ts`, and import the stylesheet; verify `npm test -- --run src/app.test.ts src/instrument.test.ts src/page.test.ts` passes and existing audio assertions remain unchanged.
+- [x] 3.1 Add failing `src/app.test.ts` integration cases using the real page view for mapped keydown, chord updates, independent keyup, blur, ignored repeat/modifier/unmapped input, and cleanup preventing later view updates; verify `npm test -- --run src/app.test.ts` fails because the binding does not connect an observer.
+- [x] 3.2 Add the optional view observer and subscription cleanup in `src/app.ts`, compose the view and binding in `src/main.ts`, and import the stylesheet; verify `npm test -- --run src/app.test.ts src/instrument.test.ts src/page.test.ts` passes and existing audio assertions remain unchanged.
 
 ## 4. Integration Verification
 

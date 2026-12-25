@@ -1,11 +1,14 @@
 import { WebAudioNotePlayer } from './audio';
 import { InstrumentController } from './instrument';
+import type { InstrumentPageView } from './page';
 
 export function bindKeyboardInstrument(
   target: Window,
   contextFactory: () => AudioContext = () => new AudioContext(),
+  view?: InstrumentPageView,
 ): () => void {
   const controller = new InstrumentController(new WebAudioNotePlayer(contextFactory));
+  const unsubscribe = view ? controller.subscribe(view.update) : undefined;
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -22,5 +25,7 @@ export function bindKeyboardInstrument(
     target.removeEventListener('keydown', onKeyDown);
     target.removeEventListener('keyup', onKeyUp);
     target.removeEventListener('blur', onBlur);
+    unsubscribe?.();
+    view?.destroy();
   };
 }
