@@ -6,9 +6,9 @@ The instrument gives no visual identification of played pitches, so its feedback
 
 ## What Changes
 
-- Add a dark, responsive stage with a large central display of every currently sounding pitch class.
-- Show one note prominently and present chords as an adaptive group in chromatic pitch-class order.
-- Label every active pitch class without octave suffixes, merge octaves of the same class, and use twelve stable colors as redundant visual cues.
+- Add a dark, responsive stage with a large central display of every currently sounding pitch.
+- Show one note prominently and present chords as an adaptive group ordered from low to high.
+- Use ABC-style letter case to distinguish octaves without numeric suffixes, keeping uppercase names for octave 4 and lowercase names for octave 5 alongside twelve stable pitch-class colors.
 - Fade released labels for 500 ms without retaining the last chord or building a history trail, and show a subdued idle prompt when nothing sounds.
 - Clear visual note activity on focus loss consistently with audio playback.
 - Preserve the existing keyboard mapping, polyphonic synthesis, key filtering, and release behavior.
