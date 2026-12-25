@@ -56,6 +56,7 @@ export function renderStaffView(): VisualizationView {
     container: notesContainer,
     createNote: createStaffNote,
     onReconcile(activeNoteCount, elements) {
+      layoutChord(elements);
       stage.dataset.noteCount = String(activeNoteCount);
       idle.hidden = activeNoteCount > 0 || elements.length > 0;
     },
@@ -84,4 +85,38 @@ function getStaffStep(pitch: KeyPitch): number {
   if (!match) throw new Error(`Unsupported pitch name: ${pitch.name}`);
   const [, letter, octave] = match;
   return Number(octave) * 7 + DIATONIC_LETTERS[letter] - E4_DIATONIC_INDEX;
+}
+
+function layoutChord(elements: readonly HTMLElement[]): void {
+  const placedNotes: Array<{ staffStep: number; slot: number }> = [];
+  const assignedSlots: number[] = [];
+
+  for (const element of elements) {
+    const staffStep = Number(element.dataset.staffStep);
+    let assignedSlot = 0;
+
+    for (let distance = 0; ; distance += 1) {
+      const candidates = distance === 0 ? [0] : [-distance, distance];
+      const availableSlot = candidates.find((candidate) =>
+        placedNotes.every(
+          (note) => note.slot !== candidate || Math.abs(note.staffStep - staffStep) >= 2,
+        ),
+      );
+      if (availableSlot !== undefined) {
+        assignedSlot = availableSlot;
+        break;
+      }
+    }
+
+    placedNotes.push({ staffStep, slot: assignedSlot });
+    assignedSlots.push(assignedSlot);
+  }
+
+  if (assignedSlots.length === 0) return;
+  const clusterCenter = (Math.min(...assignedSlots) + Math.max(...assignedSlots)) / 2;
+  for (const [index, element] of elements.entries()) {
+    const centeredSlot = assignedSlots[index] - clusterCenter;
+    element.dataset.noteSlot = String(centeredSlot);
+    element.style.setProperty('--note-slot', String(centeredSlot));
+  }
 }

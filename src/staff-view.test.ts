@@ -40,6 +40,36 @@ function activeStaffNames(root: HTMLElement): Array<string | null> {
   );
 }
 
+function staffCircles(root: HTMLElement) {
+  return Array.from(root.querySelectorAll<HTMLElement>('.staff-note'), (element) => ({
+    midi: Number(element.dataset.midi),
+    staffStep: Number(element.dataset.staffStep),
+    slot: Number(element.dataset.noteSlot),
+  }));
+}
+
+function expectCenteredCluster(root: HTMLElement): void {
+  const slots = staffCircles(root).map(({ slot }) => slot);
+  expect(slots.every(Number.isFinite)).toBe(true);
+  expect(Math.min(...slots) + Math.max(...slots)).toBeCloseTo(0);
+}
+
+function expectSeparatedCircles(root: HTMLElement): void {
+  const circles = staffCircles(root);
+  for (const [firstIndex, first] of circles.entries()) {
+    expect(Number.isFinite(first.slot)).toBe(true);
+    for (const second of circles.slice(firstIndex + 1)) {
+      const horizontalDistance = first.slot - second.slot;
+      const verticalDistance = (first.staffStep - second.staffStep) / 2;
+      const distanceSquared = horizontalDistance ** 2 + verticalDistance ** 2;
+      expect(
+        distanceSquared,
+        `MIDI ${first.midi} and ${second.midi} circles intersect`,
+      ).toBeGreaterThanOrEqual(0.9 ** 2);
+    }
+  }
+}
+
 describe('staff visualization', () => {
   it('shows an empty five-line treble staff with E4 and F5 boundaries', () => {
     const { root } = setupStaff();
@@ -110,5 +140,52 @@ describe('staff visualization', () => {
     expect(activeStaffNames(root)).toEqual(['C', 'D#', 'G']);
     expect(staffNote(root, 'e')?.dataset.staffStep).toBe('-1');
     expect(root.textContent).not.toContain('Eb');
+  });
+
+  it('centers stacked chord tones instead of spreading them into a sequence', () => {
+    const { root, view } = setupStaff();
+
+    view.update(pitches('a', 'd', 'g'));
+
+    expect(staffCircles(root).map(({ slot }) => slot)).toEqual([0, 0, 0]);
+    expectCenteredCluster(root);
+    expectSeparatedCircles(root);
+  });
+
+  it('offsets adjacent notes and accidentals sharing a staff position', () => {
+    const { root, view } = setupStaff();
+
+    view.update(pitches('a', 'w', 's', 'd'));
+
+    expectCenteredCluster(root);
+    expectSeparatedCircles(root);
+    expect(new Set(staffCircles(root).map(({ slot }) => slot)).size).toBeGreaterThan(1);
+  });
+
+  it('keeps all seventeen circles logically separated in one centered cluster', () => {
+    const { root, view } = setupStaff();
+
+    view.update(pitches(...'a w s e d f t g y h u j k o l p ;'.split(' ')));
+
+    expect(staffCircles(root)).toHaveLength(17);
+    expectCenteredCluster(root);
+    expectSeparatedCircles(root);
+  });
+
+  it('keeps the chord layout unchanged while a note fades', () => {
+    vi.useFakeTimers();
+    const { root, view } = setupStaff();
+    view.update(pitches('a', 'w', 's', 'd'));
+    const originalSlots = staffCircles(root).map(({ midi, slot }) => ({ midi, slot }));
+
+    view.update(pitches('a', 's', 'd'));
+
+    expect(staffCircles(root).map(({ midi, slot }) => ({ midi, slot }))).toEqual(originalSlots);
+    vi.advanceTimersByTime(499);
+    expect(staffCircles(root).map(({ midi, slot }) => ({ midi, slot }))).toEqual(originalSlots);
+    vi.advanceTimersByTime(1);
+    expect(staffCircles(root)).toHaveLength(3);
+    expectCenteredCluster(root);
+    expectSeparatedCircles(root);
   });
 });
