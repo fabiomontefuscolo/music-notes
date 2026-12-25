@@ -58,15 +58,17 @@ Alternatives considered: deriving diatonic positions from MIDI alone would requi
 
 ### Pack chord notes into center-out collision slots
 
-Set circle diameter relative to staff-line spacing so adjacent diatonic steps overlap vertically and need horizontal separation. Process present notes from low to high. For each note, try horizontal slots in center-out order (`0, -1, +1, -2, +2, ...`) and choose the first whose circle does not intersect a previously placed circle. After placement, translate all slots so the occupied cluster is centered on the staff.
+Size each sphere to 46% of a staff-line spacing, while adjacent diatonic positions remain half a spacing apart. Distinct staff positions can therefore share one vertical column with a small gap; only notes at exactly the same position require horizontal separation. Increase staff spacing relative to the old layout so the spheres become smaller without making their labels illegible.
 
-Use one column width per slot and CSS staff metrics based on `clamp()` so circles, labels, line spacing, and offsets scale together. Include fading notes in this calculation. Ledger marks follow their respective circles and remain behind the solid fill. This deterministic interval-packing approach handles natural/accidental pairs at one height as well as adjacent seconds without melodic left-to-right ordering.
+Process present notes from low to high. For each note, try horizontal slots in center-out order (`0, -1, +1, -2, +2, ...`) and choose the first whose sphere does not intersect a previously placed sphere. Compare same-column vertical distances against the actual diameter ratio, then translate all slots so the occupied cluster is centered on the staff.
+
+Use one column width per slot and CSS staff metrics based on `clamp()` so spheres, labels, line spacing, and offsets scale together. Include fading notes in this calculation. Ledger marks follow their respective spheres and remain behind the shaded fill. This deterministic interval-packing approach keeps ordinary chords vertical and needs only two columns for the full seventeen-note chromatic cluster.
 
 Alternatives considered: fixed alternating left/right positions cover simple seconds but fail denser chromatic clusters; measuring DOM rectangles after every update would add layout thrashing and make tests dependent on browser timing; unrestricted horizontal spreading would resemble a sequence rather than a chord.
 
 ### Share the palette and preserve accessible note identity
 
-Move the twelve existing color declarations to a shared pitch-marker selector so both views use the same `--note-color` values and no hex value is duplicated. Staff circles use that color as their background and the stage's dark color for text, with no glow that would reduce label clarity.
+Move the twelve existing color declarations to a shared pitch-marker selector so both views use the same `--note-color` values and no hex value is duplicated. Staff spheres retain that color beneath radial-gradient highlights and shading, with subtle inset and drop shadows for depth. The stage's dark text color remains over the lighter central region of each sphere to preserve label clarity.
 
 Retain visible case-based labels and low-to-high DOM order. Give the staff region a non-live accessible name, mark outgoing circles hidden, and provide visible focus states on the selector. Verify dark-text contrast against all twelve fills. Under `prefers-reduced-motion: reduce`, disable note transitions in both views.
 

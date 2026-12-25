@@ -67,7 +67,7 @@ function expectSeparatedCircles(root: HTMLElement): void {
       expect(
         distanceSquared,
         `MIDI ${first.midi} and ${second.midi} circles intersect`,
-      ).toBeGreaterThanOrEqual(0.9 ** 2);
+      ).toBeGreaterThanOrEqual(0.46 ** 2);
     }
   }
 }
@@ -154,14 +154,17 @@ describe('staff visualization', () => {
     expectSeparatedCircles(root);
   });
 
-  it('offsets adjacent notes and accidentals sharing a staff position', () => {
+  it('aligns adjacent notes vertically and offsets same-position accidentals', () => {
     const { root, view } = setupStaff();
 
     view.update(pitches('a', 'w', 's', 'd'));
 
+    const slots = new Map(staffCircles(root).map(({ midi, slot }) => [midi, slot]));
+    expect(slots.get(62)).toBe(slots.get(60));
+    expect(slots.get(64)).toBe(slots.get(60));
+    expect(slots.get(61)).not.toBe(slots.get(60));
     expectCenteredCluster(root);
     expectSeparatedCircles(root);
-    expect(new Set(staffCircles(root).map(({ slot }) => slot)).size).toBeGreaterThan(1);
   });
 
   it('keeps all seventeen circles logically separated in one centered cluster', () => {
@@ -170,6 +173,7 @@ describe('staff visualization', () => {
     view.update(pitches(...'a w s e d f t g y h u j k o l p ;'.split(' ')));
 
     expect(staffCircles(root)).toHaveLength(17);
+    expect(new Set(staffCircles(root).map(({ slot }) => slot)).size).toBe(2);
     expectCenteredCluster(root);
     expectSeparatedCircles(root);
   });
@@ -251,6 +255,14 @@ describe('staff visualization', () => {
     expect(staffNote(root, 'a')).toBeNull();
     expect(idle?.hidden).toBe(false);
     expect(root.querySelectorAll('[data-staff-line]')).toHaveLength(5);
+  });
+
+  it('uses compact spheres with highlights and shading', () => {
+    const stylesheet = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8');
+
+    expect(stylesheet).toContain('--staff-note-size: calc(var(--staff-space) * 0.46);');
+    expect(stylesheet).toMatch(/\.staff-note\s*\{[^}]*background-image:\s*radial-gradient/);
+    expect(stylesheet).toMatch(/\.staff-note\s*\{[^}]*box-shadow:\s*inset/);
   });
 
   it('positions the idle prompt independently of staff centering', () => {

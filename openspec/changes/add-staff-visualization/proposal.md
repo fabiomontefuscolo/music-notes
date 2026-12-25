@@ -8,8 +8,8 @@ The current labels make active pitches easy to read but do not show their positi
 
 - Add a keyboard-accessible `Labels` / `Staff` switcher above the dark stage, defaulting to `Labels` on each page load and retaining the selection only for the current page session.
 - Add a centered five-line treble staff covering the existing C4–E5 range, with D4 below the staff and one ledger line for C4 and C#4.
-- Present simultaneous notes as a centered chord cluster, using deterministic horizontal offsets to prevent adjacent notes and accidentals sharing a staff position from overlapping; keep every mapped pitch readable, including a seventeen-note chord.
-- Render each note as a solid circle filled with its existing pitch-class color and a dark case-based label such as `C`, `C#`, `c`, or `c#`.
+- Present simultaneous notes as a centered chord cluster, keeping distinct staff positions in one vertical column and using deterministic horizontal offsets only for notes sharing a position; keep every mapped pitch readable, including a seventeen-note chord.
+- Render each note as a compact sphere with its existing pitch-class color, highlights and shading, and a dark case-based label such as `C`, `C#`, `c`, or `c#`.
 - Reuse the fixed keyboard pitch spelling in the staff view. For example, the C-minor triad is displayed as `C D# G`; chord recognition and enharmonic respelling to `C Eb G` are deferred to a separate future change.
 - Preserve independent 500 ms release fades and replay behavior in both views. Keep the empty staff visible with a subdued idle prompt when Staff is selected.
 - Switch views without changing active notes, audio playback, keyboard mapping, or release behavior.

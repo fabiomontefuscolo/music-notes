@@ -83,13 +83,13 @@ body {
 }
 
 .staff-playing {
-  --staff-space: clamp(2rem, 5vmin, 3.5rem);
-  --staff-note-size: calc(var(--staff-space) * 0.9);
+  --staff-space: clamp(2.75rem, 7vmin, 3rem);
+  --staff-note-size: calc(var(--staff-space) * 0.46);
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 50vh;
+  min-height: max(50vh, calc(var(--staff-space) * 7.5));
 }
 
 .staff-score {
@@ -137,10 +137,18 @@ body {
   place-items: center;
   width: var(--staff-note-size);
   height: var(--staff-note-size);
+  border: 1px solid rgb(255 255 255 / 24%);
   border-radius: 50%;
-  background: var(--note-color);
+  background-color: var(--note-color);
+  background-image:
+    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 18%) 32%, transparent 58%),
+    radial-gradient(circle at 48% 42%, transparent 45%, rgb(0 0 0 / 30%) 100%);
+  box-shadow:
+    inset -0.18em -0.22em 0.35em rgb(0 0 0 / 28%),
+    inset 0.12em 0.14em 0.25em rgb(255 255 255 / 30%),
+    0 0.2em 0.35em rgb(0 0 0 / 35%);
   color: #090b12;
-  font-size: calc(var(--staff-space) * 0.36);
+  font-size: calc(var(--staff-space) * 0.26);
   font-weight: 800;
   line-height: 1;
   opacity: 1;

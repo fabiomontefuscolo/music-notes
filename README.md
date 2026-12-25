@@ -15,7 +15,7 @@ Use the **Visualization** controls above the stage to choose **Labels** or **Sta
 
 **Labels** orders simultaneous pitches from low to high and uses ABC-style letter case instead of numeric octave suffixes: uppercase labels such as `C` and `C#` are octave 4, while lowercase labels such as `c` and `c#` are octave 5. Twelve stable colors identify pitch classes, so `C` and `c` share a color while letter case distinguishes the octave.
 
-**Staff** places the same case-based labels inside solid pitch-colored circles on a centered five-line treble staff. E4 is the bottom line and F5 the top line; C4 and C#4 use one ledger line below it, D4 is immediately below the staff, and E5 is in the top space. Simultaneous notes form a centered chord cluster, with horizontal offsets where necessary to keep adjacent notes and accidentals readable. The empty staff remains visible when idle.
+**Staff** places the same case-based labels inside compact, shaded pitch-colored spheres on a centered five-line treble staff. E4 is the bottom line and F5 the top line; C4 and C#4 use one ledger line below it, D4 is immediately below the staff, and E5 is in the top space. Notes with different staff positions share one vertical column; only notes sharing a position, such as C and C#, move into a second column to avoid overlap. The empty staff remains visible when idle.
 
 The staff reuses the keyboard's fixed sharp spellings rather than inferring harmony. For example, holding `A`, `E`, and `G` sounds a C-minor triad but displays `C D# G`, not `C Eb G`. [Chord-aware enharmonic spelling](https://github.com/fabiomontefuscolo/music-notes/issues/1) is tracked separately.
 

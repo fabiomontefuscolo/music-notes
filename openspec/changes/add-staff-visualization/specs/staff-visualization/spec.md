@@ -52,7 +52,7 @@ The Staff view SHALL center a five-line treble staff on the dark stage and posit
 - **THEN** D#4 appears at D4's position immediately below the staff rather than at E4's position
 
 ### Requirement: Notes use labeled pitch-colored circles
-Each active pitch SHALL appear as a solid circle filled with its existing pitch-class color and a dark case-based label without a numeric octave suffix.
+Each active pitch SHALL appear as a compact sphere with its existing pitch-class color, highlights and shading, and a dark case-based label without a numeric octave suffix.
 
 #### Scenario: A pitch class repeats in another octave
 - **WHEN** the player holds `A` and `K` in Staff view
@@ -72,9 +72,13 @@ The Staff view SHALL reuse the keyboard's sharp-based pitch names and SHALL NOT 
 ### Requirement: Chords form a centered cluster
 Simultaneous note circles SHALL form one centered chord cluster, using horizontal offsets only where needed to prevent overlap rather than spreading notes into a melodic sequence.
 
-#### Scenario: Adjacent notes would overlap
+#### Scenario: Adjacent notes fit in one column
 - **WHEN** the player holds `A`, `S`, and `D` in Staff view
-- **THEN** C4, D4, and E4 remain vertically positioned by pitch and use small horizontal offsets to keep every circle and label readable
+- **THEN** C4, D4, and E4 share one vertical column without overlapping or obscuring their labels
+
+#### Scenario: Notes share a staff position
+- **WHEN** the player holds `A` and `W` in Staff view
+- **THEN** C4 and C#4 use horizontal offsets to prevent their circles from overlapping
 
 #### Scenario: All mapped notes sound together
 - **WHEN** all seventeen mapped notes are active in a 640-CSS-pixel-wide desktop viewport

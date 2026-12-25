@@ -3,6 +3,8 @@ import type { KeyPitch } from './pitch';
 
 const STAFF_LINE_STEPS = [0, 2, 4, 6, 8] as const;
 const E4_DIATONIC_INDEX = 4 * 7 + 2;
+const NOTE_DIAMETER_IN_STAFF_SPACES = 0.46;
+const STAFF_STEP_IN_STAFF_SPACES = 0.5;
 const DIATONIC_LETTERS: Readonly<Record<string, number>> = {
   C: 0,
   D: 1,
@@ -99,7 +101,10 @@ function layoutChord(elements: readonly HTMLElement[]): void {
       const candidates = distance === 0 ? [0] : [-distance, distance];
       const availableSlot = candidates.find((candidate) =>
         placedNotes.every(
-          (note) => note.slot !== candidate || Math.abs(note.staffStep - staffStep) >= 2,
+          (note) =>
+            note.slot !== candidate ||
+            Math.abs(note.staffStep - staffStep) * STAFF_STEP_IN_STAFF_SPACES >=
+              NOTE_DIAMETER_IN_STAFF_SPACES,
         ),
       );
       if (availableSlot !== undefined) {
