@@ -20,5 +20,5 @@
 
 ## 5. Integration verification
 
-- [ ] 5.1 Run `npm run typecheck`, `npm test -- --run`, and `npm run build`; verify all complete without errors.
+- [x] 5.1 Run `npm run typecheck`, `npm test -- --run`, and `npm run build`; verify all complete without errors.
 - [ ] 5.2 Manually exercise the built app in a desktop browser; verify audible note start/stop, all mapped pitches, monophonic replacement, held-key repeat behavior, and silence after focus loss, with no unhandled browser-console errors.
