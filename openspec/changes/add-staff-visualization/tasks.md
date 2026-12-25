@@ -2,7 +2,7 @@
 
 ## 1. Shared visualization foundation
 
-- [ ] 1.1 Extract the current label renderer into `src/label-view.ts` and its MIDI-keyed release lifecycle into `src/note-elements.ts`, preserving the public page-view API; move the twelve palette declarations to shared pitch-marker styling and verify all existing page, app, and full-suite tests still pass without visual behavior changes.
+- [x] 1.1 Extract the current label renderer into `src/label-view.ts` and its MIDI-keyed release lifecycle into `src/note-elements.ts`, preserving the public page-view API; move the twelve palette declarations to shared pitch-marker styling and verify all existing page, app, and full-suite tests still pass without visual behavior changes.
 
 ## 2. Visualization selector
 

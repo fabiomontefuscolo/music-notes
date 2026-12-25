@@ -71,8 +71,11 @@ body {
   width: 100%;
 }
 
-.now-playing-note {
+.pitch-marker {
   --note-color: #f4f7fb;
+}
+
+.now-playing-note {
   color: var(--note-color);
   font-size: clamp(2rem, 7vmin, 6rem);
   font-variant-numeric: tabular-nums;
@@ -107,18 +110,18 @@ body {
   transform: scale(0.96);
 }
 
-.now-playing-note[data-pitch-class="0"] { --note-color: #ff6b6b; }
-.now-playing-note[data-pitch-class="1"] { --note-color: #ffa94d; }
-.now-playing-note[data-pitch-class="2"] { --note-color: #ffd43b; }
-.now-playing-note[data-pitch-class="3"] { --note-color: #a9e34b; }
-.now-playing-note[data-pitch-class="4"] { --note-color: #51cf66; }
-.now-playing-note[data-pitch-class="5"] { --note-color: #20c997; }
-.now-playing-note[data-pitch-class="6"] { --note-color: #66d9e8; }
-.now-playing-note[data-pitch-class="7"] { --note-color: #74c0fc; }
-.now-playing-note[data-pitch-class="8"] { --note-color: #9775fa; }
-.now-playing-note[data-pitch-class="9"] { --note-color: #da77f2; }
-.now-playing-note[data-pitch-class="10"] { --note-color: #f783ac; }
-.now-playing-note[data-pitch-class="11"] { --note-color: #e7f5ff; }
+.pitch-marker[data-pitch-class="0"] { --note-color: #ff6b6b; }
+.pitch-marker[data-pitch-class="1"] { --note-color: #ffa94d; }
+.pitch-marker[data-pitch-class="2"] { --note-color: #ffd43b; }
+.pitch-marker[data-pitch-class="3"] { --note-color: #a9e34b; }
+.pitch-marker[data-pitch-class="4"] { --note-color: #51cf66; }
+.pitch-marker[data-pitch-class="5"] { --note-color: #20c997; }
+.pitch-marker[data-pitch-class="6"] { --note-color: #66d9e8; }
+.pitch-marker[data-pitch-class="7"] { --note-color: #74c0fc; }
+.pitch-marker[data-pitch-class="8"] { --note-color: #9775fa; }
+.pitch-marker[data-pitch-class="9"] { --note-color: #da77f2; }
+.pitch-marker[data-pitch-class="10"] { --note-color: #f783ac; }
+.pitch-marker[data-pitch-class="11"] { --note-color: #e7f5ff; }
 
 .instrument-usage {
   max-width: 68ch;
