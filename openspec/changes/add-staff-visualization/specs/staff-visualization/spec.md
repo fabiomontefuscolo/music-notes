@@ -105,3 +105,7 @@ The Staff view SHALL keep the staff visible and show a subdued idle prompt only 
 #### Scenario: The final note is released
 - **WHEN** the last staff note completes its release transition
 - **THEN** its circle is absent and the idle prompt appears beneath the still-visible staff
+
+#### Scenario: The idle prompt changes visibility
+- **WHEN** the first note appears or the final note completes its release transition
+- **THEN** the staff keeps the same position and size while the idle prompt appears or disappears

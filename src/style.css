@@ -85,10 +85,9 @@ body {
 .staff-playing {
   --staff-space: clamp(2rem, 5vmin, 3.5rem);
   --staff-note-size: calc(var(--staff-space) * 0.9);
+  position: relative;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 1rem;
+  place-items: center;
   width: 100%;
   min-height: 50vh;
 }
@@ -173,6 +172,10 @@ body {
 }
 
 .staff-idle {
+  position: absolute;
+  right: 0;
+  bottom: clamp(0.5rem, 2vh, 1.5rem);
+  left: 0;
   margin: 0;
   color: #aab4c8;
   font-size: clamp(1rem, 2vw, 1.35rem);

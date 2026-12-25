@@ -253,6 +253,14 @@ describe('staff visualization', () => {
     expect(root.querySelectorAll('[data-staff-line]')).toHaveLength(5);
   });
 
+  it('positions the idle prompt independently of staff centering', () => {
+    const stylesheet = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8');
+
+    expect(stylesheet).toMatch(/\.staff-playing\s*\{[^}]*position:\s*relative/);
+    expect(stylesheet).toMatch(/\.staff-idle\s*\{[^}]*position:\s*absolute/);
+    expect(stylesheet).toMatch(/\.staff-idle\s*\{[^}]*bottom:\s*clamp\(/);
+  });
+
   it('disables staff transitions when reduced motion is requested', () => {
     const stylesheet = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8');
     const reducedMotionStyles = stylesheet.split('@media (prefers-reduced-motion: reduce)')[1];
