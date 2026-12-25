@@ -20,7 +20,7 @@
 
 - [x] 4.1 Run a clean locked installation, typecheck, the complete test suite, production build, and `openspec validate add-staff-visualization --strict` plus `openspec validate --specs --strict`; verify every command succeeds and generated dependency files have no unintended changes.
 - [x] 4.2 Serve the production artifact at root and repository-subpath URLs and run Chromium checks at 640 and 1280 CSS pixels: keyboard-only selection, unchanged 440 Hz playback where applicable, `C D# G` placement, independent fades, all-seventeen bounding-box separation, palette contrast, reduced motion, and zero browser errors or failed assets.
-- [ ] 4.3 After the completed implementation is pushed to `main`, confirm its GitHub Pages run succeeds and repeat the selector, playback, chord-layout, and console-error readiness checks at the public `/music-notes/` URL.
+- [x] 4.3 After the completed implementation is pushed to `main`, confirm its GitHub Pages run succeeds and repeat the selector, playback, chord-layout, and console-error readiness checks at the public `/music-notes/` URL.
 
 ## Workflow follow-up
 
