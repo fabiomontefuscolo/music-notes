@@ -9,9 +9,9 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite in a desktop browser. Hold one or more mapped keys to see and hear their notes together. The central display orders simultaneous pitches from low to high and prints each note name with its octave. Twelve stable colors identify pitch classes, so C4 and C5 share a color while their text distinguishes the octave.
+Open the local URL printed by Vite in a desktop browser. Hold one or more mapped keys to see and hear their notes together. The central display orders simultaneous pitches from low to high and uses ABC-style letter case instead of numeric octave suffixes: uppercase labels such as `C` and `C#` are octave 4, while lowercase labels such as `c` and `c#` are octave 5. Twelve stable colors identify pitch classes, so `C` and `c` share a color while letter case distinguishes the octave.
 
-Releasing a key stops only its note and fades its label while the other held notes continue. After the final label fades, the display returns to its idle prompt rather than retaining the last chord. If the browser window loses focus, all active notes stop and their labels clear. Letter keys work in either case.
+Releasing a key stops only its note and fades its label for 500 ms (half a second) while the other held notes continue. After the final label fades, the display returns to its idle prompt rather than retaining the last chord. If the browser window loses focus, all active notes stop and their labels clear. Letter keys work in either case.
 
 Simultaneous playback depends on the keyboard and browser delivering every key event. Some keyboards cannot report certain combinations because of ghosting or limited key rollover; try a different combination or keyboard if a chord does not register.
 

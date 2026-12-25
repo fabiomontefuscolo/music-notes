@@ -227,19 +227,19 @@ describe('now-playing browser integration', () => {
 
     key('keydown', 'w');
     const originalNote = root.querySelector<HTMLElement>('[data-midi="61"]');
-    expect(activeNoteNames(root)).toEqual(['C#4']);
+    expect(activeNoteNames(root)).toEqual(['C#']);
     expect(idle?.hidden).toBe(true);
 
     key('keyup', 'w');
     expect(activeNoteNames(root)).toEqual([]);
-    vi.advanceTimersByTime(60);
+    vi.advanceTimersByTime(250);
     key('keydown', 'w');
-    vi.advanceTimersByTime(120);
+    vi.advanceTimersByTime(500);
 
     expect(root.querySelector<HTMLElement>('[data-midi="61"]')).toBe(originalNote);
-    expect(activeNoteNames(root)).toEqual(['C#4']);
+    expect(activeNoteNames(root)).toEqual(['C#']);
     key('keyup', 'w');
-    vi.advanceTimersByTime(120);
+    vi.advanceTimersByTime(500);
     expect(idle?.hidden).toBe(false);
   });
 
@@ -248,17 +248,39 @@ describe('now-playing browser integration', () => {
     key('keydown', 'd');
     key('keydown', 'a');
     key('keydown', 's');
-    expect(activeNoteNames(root)).toEqual(['C4', 'D4', 'E4']);
+    expect(activeNoteNames(root)).toEqual(['C', 'D', 'E']);
 
     key('keyup', 's');
 
-    expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+    expect(activeNoteNames(root)).toEqual(['C', 'E']);
     expect(root.querySelector('[data-midi="62"]')?.getAttribute('data-note-state')).toBe(
       'released',
     );
-    vi.advanceTimersByTime(120);
+    vi.advanceTimersByTime(500);
     expect(root.querySelector('[data-midi="62"]')).toBeNull();
-    expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+    expect(activeNoteNames(root)).toEqual(['C', 'E']);
+  });
+
+  it.each([
+    { releasedKey: 'a', releasedMidi: 60, remainingName: 'c' },
+    { releasedKey: 'k', releasedMidi: 72, remainingName: 'C' },
+  ])('releases $releasedKey without altering the other octave', ({ releasedKey, releasedMidi, remainingName }) => {
+    const { root } = setupVisualIntegration();
+    key('keydown', 'a');
+    key('keydown', 'k');
+    expect(activeNoteNames(root)).toEqual(['C', 'c']);
+
+    key('keyup', releasedKey);
+
+    expect(activeNoteNames(root)).toEqual([remainingName]);
+    expect(root.querySelector(`[data-midi="${releasedMidi}"]`)?.getAttribute('data-note-state')).toBe(
+      'released',
+    );
+    vi.advanceTimersByTime(499);
+    expect(root.querySelector(`[data-midi="${releasedMidi}"]`)).not.toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(root.querySelector(`[data-midi="${releasedMidi}"]`)).toBeNull();
+    expect(activeNoteNames(root)).toEqual([remainingName]);
   });
 
   it('fades every label on blur and stays idle after focus returns', () => {
@@ -269,7 +291,7 @@ describe('now-playing browser integration', () => {
     window.dispatchEvent(new Event('blur'));
 
     expect(activeNoteNames(root)).toEqual([]);
-    vi.advanceTimersByTime(120);
+    vi.advanceTimersByTime(500);
     expect(root.querySelectorAll('[data-midi]')).toHaveLength(0);
     expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(false);
 
@@ -292,7 +314,7 @@ describe('now-playing browser integration', () => {
     key('keydown', 'z');
     key('keyup', 'z');
 
-    expect(activeNoteNames(root)).toEqual(['C4']);
+    expect(activeNoteNames(root)).toEqual(['C']);
     expect(root.querySelector<HTMLElement>('[data-midi="60"]')).toBe(originalNote);
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -300,7 +322,7 @@ describe('now-playing browser integration', () => {
   it('destroys the view and ignores later events when cleaned up', () => {
     const { root } = setupVisualIntegration();
     key('keydown', 'a');
-    expect(activeNoteNames(root)).toEqual(['C4']);
+    expect(activeNoteNames(root)).toEqual(['C']);
 
     cleanup?.();
     cleanup = undefined;

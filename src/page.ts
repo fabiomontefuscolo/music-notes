@@ -1,6 +1,6 @@
 import { KEY_PITCHES, type KeyPitch } from './pitch';
 
-const RELEASE_MILLISECONDS = 120;
+const RELEASE_MILLISECONDS = 500;
 
 export interface InstrumentPageView {
   update(notes: readonly KeyPitch[]): void;
@@ -33,7 +33,7 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   const usage = document.createElement('p');
   usage.className = 'instrument-usage';
   usage.textContent =
-    'Hold mapped keys to see and hear every active note. Colors identify pitch classes, released notes fade away, and the idle prompt returns after the last note. Losing focus clears all notes.';
+    'Hold mapped keys to see and hear every active note. Uppercase labels are octave 4 and lowercase labels are octave 5. Colors identify pitch classes, released labels fade for half a second, and the idle prompt returns after the last one. Losing focus clears all notes.';
 
   const mappingDetails = document.createElement('details');
   mappingDetails.className = 'keyboard-mapping';
@@ -89,7 +89,7 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
         element.className = 'now-playing-note';
         element.dataset.midi = String(pitch.midi);
         element.dataset.pitchClass = String(pitch.midi % 12);
-        element.textContent = pitch.name;
+        element.textContent = getPitchLabel(pitch);
         noteElements.set(pitch.midi, element);
       }
 
@@ -132,6 +132,11 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   }
 
   return { update, destroy };
+}
+
+function getPitchLabel(pitch: KeyPitch): string {
+  const pitchClassName = pitch.name.replace(/\d+$/, '');
+  return pitch.midi >= 72 ? pitchClassName.toLowerCase() : pitchClassName;
 }
 
 function densityFor(noteCount: number): string {

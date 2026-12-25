@@ -46,7 +46,7 @@ describe('instrument page', () => {
 
     expect(root.querySelector('h1')?.textContent).toBe('Keyboard Instrument');
     expect(root.textContent).toContain(
-      'Hold mapped keys to see and hear every active note. Colors identify pitch classes, released notes fade away, and the idle prompt returns after the last note. Losing focus clears all notes.',
+      'Hold mapped keys to see and hear every active note. Uppercase labels are octave 4 and lowercase labels are octave 5. Colors identify pitch classes, released labels fade for half a second, and the idle prompt returns after the last one. Losing focus clears all notes.',
     );
     expect(root.querySelector('details summary')?.textContent).toBe('Keyboard mapping');
     expect(Array.from(root.querySelectorAll('li'), (item) => item.textContent)).toEqual(
@@ -69,9 +69,11 @@ describe('instrument page', () => {
   });
 
   it.each([
-    ['a', 'C4'],
-    ['w', 'C#4'],
-  ])('shows the readable name and octave for %s', (key, expectedName) => {
+    ['a', 'C'],
+    ['w', 'C#'],
+    ['k', 'c'],
+    ['o', 'c#'],
+  ])('shows the case-based pitch label for %s', (key, expectedName) => {
     const { root, view } = setupPage();
 
     view.update(pitches(key));
@@ -91,7 +93,7 @@ describe('instrument page', () => {
 
     view.update(pitches('s', 'd', 'a'));
 
-    expect(activeNoteNames(root)).toEqual(['C4', 'D4', 'E4']);
+    expect(activeNoteNames(root)).toEqual(['C', 'D', 'E']);
     expect(noteElement(root, pitches('a')[0])).toBe(originalC);
     expect(noteElement(root, pitches('d')[0])).toBe(originalE);
     const stage = root.querySelector<HTMLElement>('[data-now-playing]');
@@ -104,7 +106,25 @@ describe('instrument page', () => {
 
     view.update([...KEY_PITCHES].reverse());
 
-    expect(activeNoteNames(root)).toEqual(KEY_PITCHES.map(({ name }) => name));
+    expect(activeNoteNames(root)).toEqual([
+      'C',
+      'C#',
+      'D',
+      'D#',
+      'E',
+      'F',
+      'F#',
+      'G',
+      'G#',
+      'A',
+      'A#',
+      'B',
+      'c',
+      'c#',
+      'd',
+      'd#',
+      'e',
+    ]);
     const pitchClasses = activeNoteElements(root).map((element) => element.dataset.pitchClass);
     expect(new Set(pitchClasses)).toEqual(
       new Set(Array.from({ length: 12 }, (_, pitchClass) => String(pitchClass))),
@@ -125,7 +145,7 @@ describe('instrument page', () => {
   });
 
   describe('release lifecycle', () => {
-    it('fades only the released chord tone and removes it after 120 ms', () => {
+    it('fades only the released chord tone and removes it after 500 ms', () => {
       vi.useFakeTimers();
       const { root, view } = setupPage();
       const [c, d, e] = pitches('a', 's', 'd');
@@ -136,7 +156,7 @@ describe('instrument page', () => {
 
       view.update([c, e]);
 
-      expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+      expect(activeNoteNames(root)).toEqual(['C', 'E']);
       expect(noteElement(root, c)).toBe(cElement);
       expect(noteElement(root, e)).toBe(eElement);
       expect(cElement?.dataset.noteState).toBe('active');
@@ -145,12 +165,12 @@ describe('instrument page', () => {
       expect(dElement?.dataset.noteState).toBe('released');
       expect(dElement?.getAttribute('aria-hidden')).toBe('true');
 
-      vi.advanceTimersByTime(119);
+      vi.advanceTimersByTime(499);
       expect(noteElement(root, d)).toBe(dElement);
       vi.advanceTimersByTime(1);
 
       expect(noteElement(root, d)).toBeNull();
-      expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+      expect(activeNoteNames(root)).toEqual(['C', 'E']);
       expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(true);
     });
 
@@ -165,12 +185,37 @@ describe('instrument page', () => {
 
       expect(idle?.hidden).toBe(true);
       expect(activeNoteNames(root)).toEqual([]);
-      vi.advanceTimersByTime(119);
+      vi.advanceTimersByTime(499);
       expect(noteElement(root, c)).not.toBeNull();
       expect(idle?.hidden).toBe(true);
       vi.advanceTimersByTime(1);
       expect(noteElement(root, c)).toBeNull();
       expect(idle?.hidden).toBe(false);
+    });
+
+    it.each([
+      { releasedKey: 'a', remainingKey: 'k', remainingName: 'c' },
+      { releasedKey: 'k', remainingKey: 'a', remainingName: 'C' },
+    ])('releases $releasedKey independently of $remainingKey', ({ releasedKey, remainingKey, remainingName }) => {
+      vi.useFakeTimers();
+      const { root, view } = setupPage();
+      const releasedPitch = pitches(releasedKey)[0];
+      const remainingPitch = pitches(remainingKey)[0];
+      view.update(pitches('a', 'k'));
+      const remainingElement = noteElement(root, remainingPitch);
+      expect(activeNoteNames(root)).toEqual(['C', 'c']);
+
+      view.update([remainingPitch]);
+
+      expect(activeNoteNames(root)).toEqual([remainingName]);
+      expect(noteElement(root, remainingPitch)).toBe(remainingElement);
+      expect(remainingElement?.dataset.noteState).toBe('active');
+      expect(noteElement(root, releasedPitch)?.dataset.noteState).toBe('released');
+      vi.advanceTimersByTime(499);
+      expect(noteElement(root, releasedPitch)).not.toBeNull();
+      vi.advanceTimersByTime(1);
+      expect(noteElement(root, releasedPitch)).toBeNull();
+      expect(activeNoteNames(root)).toEqual([remainingName]);
     });
 
     it('cancels a pending removal when the same note is replayed', () => {
@@ -180,7 +225,7 @@ describe('instrument page', () => {
       view.update([c]);
       const originalElement = noteElement(root, c);
       view.update([]);
-      vi.advanceTimersByTime(60);
+      vi.advanceTimersByTime(250);
 
       view.update([c]);
 
@@ -188,9 +233,9 @@ describe('instrument page', () => {
       expect(originalElement?.dataset.noteState).toBe('active');
       expect(originalElement?.getAttribute('aria-hidden')).toBeNull();
       expect(vi.getTimerCount()).toBe(0);
-      vi.advanceTimersByTime(120);
+      vi.advanceTimersByTime(500);
       expect(noteElement(root, c)).toBe(originalElement);
-      expect(activeNoteNames(root)).toEqual(['C4']);
+      expect(activeNoteNames(root)).toEqual(['C']);
     });
 
     it('cancels release timers and is safe to destroy more than once', () => {

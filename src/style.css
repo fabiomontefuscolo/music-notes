@@ -81,10 +81,8 @@ body {
   line-height: 0.95;
   opacity: 1;
   text-shadow: 0 0 2.5rem color-mix(in srgb, var(--note-color) 22%, transparent);
-  transform: scale(1);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity 500ms ease,
 }
 
 .now-playing[data-density="single"] .now-playing-note {
