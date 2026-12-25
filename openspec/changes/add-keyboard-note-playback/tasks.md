@@ -2,7 +2,7 @@
 
 ## 1. Application scaffold
 
-- [ ] 1.1 Initialize a vanilla TypeScript/Vite browser app with npm scripts, HTML entry point, Vitest DOM test setup, and ignore rules; verify `npm install` and the initial `npm run build` succeed.
+- [x] 1.1 Initialize a vanilla TypeScript/Vite browser app with npm scripts, HTML entry point, Vitest DOM test setup, and ignore rules; verify `npm install` and the initial `npm run build` succeed.
 
 ## 2. Pitch model
 
