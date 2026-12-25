@@ -15,4 +15,4 @@
 
 - [x] 3.1 Run `npm ci`, `npm run typecheck`, `npm test -- --run`, `npm run build`, `openspec validate add-github-pages-deployment --strict`, and `openspec validate --specs --strict`; verify every command succeeds without changing the lockfile.
 - [x] 3.2 Serve the same production artifact at `/` and `/notes/` and exercise both in real Chromium; verify every asset loads, `H` plays A4 and displays `A`, no application backend is contacted, and no console errors occur.
-- [ ] 3.3 Once repository access is available, push `main`, enable the **GitHub Actions** Pages source, and run or observe the deployment; verify the workflow succeeds and the public HTTPS URL loads assets and plays A4 with the `A` label in Chromium, pausing to request repository access if needed.
+- [x] 3.3 Once repository access is available, push `main`, enable the **GitHub Actions** Pages source, and run or observe the deployment; verify the workflow succeeds and the public HTTPS URL loads assets and plays A4 with the `A` label in Chromium, pausing to request repository access if needed.
