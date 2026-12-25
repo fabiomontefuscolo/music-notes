@@ -57,6 +57,76 @@ describe('instrument page', () => {
     expect(root.querySelector('svg, canvas, [data-note-history]')).toBeNull();
   });
 
+  it('defaults to Labels with native visualization buttons', () => {
+    const { root } = setupPage();
+
+    const group = root.querySelector<HTMLElement>('[data-visualization-choices]');
+    const labels = root.querySelector<HTMLButtonElement>('[data-visualization-choice="labels"]');
+    const staff = root.querySelector<HTMLButtonElement>('[data-visualization-choice="staff"]');
+    expect(group?.getAttribute('role')).toBe('group');
+    expect(group?.getAttribute('aria-label')).toBe('Visualization');
+    expect(labels?.type).toBe('button');
+    expect(staff?.type).toBe('button');
+    expect(labels?.textContent).toBe('Labels');
+    expect(staff?.textContent).toBe('Staff');
+    expect(labels?.getAttribute('aria-pressed')).toBe('true');
+    expect(staff?.getAttribute('aria-pressed')).toBe('false');
+    expect(root.querySelector<HTMLElement>('[data-visualization="labels"]')?.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-visualization="staff"]')?.hidden).toBe(true);
+  });
+
+  it('switches between mounted label and staff stages', () => {
+    const { root } = setupPage();
+    const labels = root.querySelector<HTMLButtonElement>('[data-visualization-choice="labels"]');
+    const staff = root.querySelector<HTMLButtonElement>('[data-visualization-choice="staff"]');
+    const labelStage = root.querySelector<HTMLElement>('[data-visualization="labels"]');
+    const staffStage = root.querySelector<HTMLElement>('[data-visualization="staff"]');
+
+    staff?.click();
+    expect(labelStage?.hidden).toBe(true);
+    expect(staffStage?.hidden).toBe(false);
+    expect(labels?.getAttribute('aria-pressed')).toBe('false');
+    expect(staff?.getAttribute('aria-pressed')).toBe('true');
+
+    labels?.click();
+    expect(labelStage?.hidden).toBe(false);
+    expect(staffStage?.hidden).toBe(true);
+    expect(labels?.getAttribute('aria-pressed')).toBe('true');
+    expect(staff?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('does not restore a Staff selection in a new page', () => {
+    const { root } = setupPage();
+    root.querySelector<HTMLButtonElement>('[data-visualization-choice="staff"]')?.click();
+
+    const { root: reloadedRoot } = setupPage();
+    expect(
+      reloadedRoot
+        .querySelector<HTMLButtonElement>('[data-visualization-choice="labels"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(reloadedRoot.querySelector<HTMLElement>('[data-visualization="labels"]')?.hidden).toBe(
+      false,
+    );
+    expect(reloadedRoot.querySelector<HTMLElement>('[data-visualization="staff"]')?.hidden).toBe(
+      true,
+    );
+  });
+
+  it('removes visualization listeners on destroy', () => {
+    const { root, view } = setupPage();
+    const labels = root.querySelector<HTMLButtonElement>('[data-visualization-choice="labels"]');
+    const staff = root.querySelector<HTMLButtonElement>('[data-visualization-choice="staff"]');
+    staff?.click();
+
+    view.destroy();
+    labels?.click();
+
+    expect(staff?.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector<HTMLElement>('[data-visualization="staff"]')?.hidden).toBe(false);
+    expect(root.querySelector<HTMLElement>('[data-visualization="labels"]')?.hidden).toBe(true);
+  });
+
   it('opens with an idle now-playing stage and no pitch labels', () => {
     const { root } = setupPage();
 

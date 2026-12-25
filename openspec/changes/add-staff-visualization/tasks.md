@@ -6,7 +6,7 @@
 
 ## 2. Visualization selector
 
-- [ ] 2.1 Add failing page tests for the default Labels selection, native keyboard-accessible Labels/Staff buttons, pressed and hidden states, session-only selection, and listener cleanup; implement the selector and an initially empty staff container in `src/page.ts`, then verify `npm test -- --run src/page.test.ts` passes.
+- [x] 2.1 Add failing page tests for the default Labels selection, native keyboard-accessible Labels/Staff buttons, pressed and hidden states, session-only selection, and listener cleanup; implement the selector and an initially empty staff container in `src/page.ts`, then verify `npm test -- --run src/page.test.ts` passes.
 
 ## 3. Staff visualization
 

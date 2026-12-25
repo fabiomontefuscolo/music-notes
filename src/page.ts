@@ -4,6 +4,8 @@ import { KEY_PITCHES } from './pitch';
 
 export type InstrumentPageView = NoteView;
 
+type Visualization = 'labels' | 'staff';
+
 export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   root.classList.add('instrument-page');
 
@@ -12,6 +14,23 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   heading.textContent = 'Keyboard Instrument';
 
   const labelView = renderLabelView();
+  const staffContainer = document.createElement('section');
+  staffContainer.className = 'staff-playing';
+  staffContainer.setAttribute('aria-label', 'Now playing on treble staff');
+  staffContainer.dataset.visualization = 'staff';
+
+  const visualizationChoices = document.createElement('div');
+  visualizationChoices.className = 'visualization-choices';
+  visualizationChoices.setAttribute('role', 'group');
+  visualizationChoices.setAttribute('aria-label', 'Visualization');
+  visualizationChoices.dataset.visualizationChoices = '';
+
+  const choiceLabel = document.createElement('span');
+  choiceLabel.className = 'visualization-choices-label';
+  choiceLabel.textContent = 'Visualization';
+  const labelsButton = createVisualizationButton('labels', 'Labels');
+  const staffButton = createVisualizationButton('staff', 'Staff');
+  visualizationChoices.append(choiceLabel, labelsButton, staffButton);
 
   const usage = document.createElement('p');
   usage.className = 'instrument-usage';
@@ -34,7 +53,51 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   }
 
   mappingDetails.append(summary, mapping);
-  root.replaceChildren(heading, labelView.element, usage, mappingDetails);
+  root.replaceChildren(
+    heading,
+    visualizationChoices,
+    labelView.element,
+    staffContainer,
+    usage,
+    mappingDetails,
+  );
 
-  return { update: labelView.update, destroy: labelView.destroy };
+  let destroyed = false;
+
+  function selectVisualization(visualization: Visualization): void {
+    if (destroyed) return;
+    const labelsSelected = visualization === 'labels';
+    labelView.element.hidden = !labelsSelected;
+    staffContainer.hidden = labelsSelected;
+    labelsButton.setAttribute('aria-pressed', String(labelsSelected));
+    staffButton.setAttribute('aria-pressed', String(!labelsSelected));
+  }
+
+  const onLabelsClick = () => selectVisualization('labels');
+  const onStaffClick = () => selectVisualization('staff');
+  labelsButton.addEventListener('click', onLabelsClick);
+  staffButton.addEventListener('click', onStaffClick);
+  selectVisualization('labels');
+
+  function destroy(): void {
+    if (destroyed) return;
+    destroyed = true;
+    labelsButton.removeEventListener('click', onLabelsClick);
+    staffButton.removeEventListener('click', onStaffClick);
+    labelView.destroy();
+  }
+
+  return { update: labelView.update, destroy };
+}
+
+function createVisualizationButton(
+  visualization: Visualization,
+  label: string,
+): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'visualization-choice';
+  button.dataset.visualizationChoice = visualization;
+  button.textContent = label;
+  return button;
 }

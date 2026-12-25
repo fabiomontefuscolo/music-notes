@@ -6,6 +6,7 @@ export function renderLabelView(): VisualizationView {
   stage.className = 'now-playing';
   stage.setAttribute('aria-label', 'Now playing');
   stage.dataset.nowPlaying = '';
+  stage.dataset.visualization = 'labels';
   stage.dataset.noteCount = '0';
   stage.dataset.density = 'empty';
 

@@ -24,7 +24,7 @@ body {
 
 .instrument-page {
   display: grid;
-  grid-template-rows: auto minmax(50vh, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(50vh, 1fr) auto auto;
   gap: clamp(0.75rem, 2vh, 1.5rem);
   width: min(100%, 100rem);
   min-height: 100vh;
@@ -41,6 +41,49 @@ body {
   letter-spacing: 0.16em;
   text-align: center;
   text-transform: uppercase;
+}
+
+.visualization-choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.3rem;
+  border: 1px solid #293044;
+  border-radius: 0.65rem;
+  background: #10141f;
+  color: #aab4c8;
+  font-size: 0.85rem;
+}
+
+.visualization-choices-label {
+  padding: 0 0.45rem;
+}
+
+.visualization-choice {
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.visualization-choice[aria-pressed="true"] {
+  background: #293044;
+  color: #f4f7fb;
+}
+
+.visualization-choice:focus-visible {
+  outline: 2px solid #74c0fc;
+  outline-offset: 0.15rem;
+}
+
+.staff-playing {
+  min-height: 50vh;
 }
 
 .now-playing {
@@ -176,7 +219,7 @@ body {
 
 @media (max-width: 600px) {
   .instrument-page {
-    grid-template-rows: auto minmax(45vh, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(45vh, 1fr) auto auto;
   }
 
   .now-playing[data-density="single"] .now-playing-note {
