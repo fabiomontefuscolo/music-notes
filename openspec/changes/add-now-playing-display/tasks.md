@@ -7,11 +7,11 @@
 
 ## 2. Now-Playing View and Styling
 
-- [ ] 2.1 Add failing `src/page.test.ts` cases for the idle prompt, retained usage and mapping content, natural and accidental labels, low-to-high chord ordering with reused unchanged elements, all seventeen labels, note-count density, and twelve pitch-class attributes shared across octaves; verify `npm test -- --run src/page.test.ts` fails against the static page.
-- [ ] 2.2 Implement the page view's keyed `update(notes)` rendering in `src/page.ts`, then add `src/style.css` with the dark stage, responsive typography and wrapping, secondary mapping details, twelve high-luminance pitch-class colors, and reduced-motion rules; add the dark theme color to `index.html` and verify `npm test -- --run src/page.test.ts` passes.
-- [ ] 2.3 Add failing fake-timer tests for the 120 ms release fade and removal, unchanged remaining chord tones, idle restoration, replay during fade, outgoing accessibility state, and `destroy()` cancellation; verify `npm test -- --run src/page.test.ts` fails before release handling exists.
-- [ ] 2.4 Implement release timers, replay cancellation, idle transitions, and idempotent view cleanup in `src/page.ts`; verify `npm test -- --run src/page.test.ts` passes and no test finishes with pending view timers.
-- [ ] 2.5 Update `README.md` and the on-page usage text to explain readable note and chord labels, pitch-class colors, release fades, and the idle prompt; verify the documented behavior matches `src/page.test.ts` and contains no note-history or staff-notation claims.
+- [x] 2.1 Add failing `src/page.test.ts` cases for the idle prompt, retained usage and mapping content, natural and accidental labels, low-to-high chord ordering with reused unchanged elements, all seventeen labels, note-count density, and twelve pitch-class attributes shared across octaves; verify `npm test -- --run src/page.test.ts` fails against the static page.
+- [x] 2.2 Implement the page view's keyed `update(notes)` rendering in `src/page.ts`, then add `src/style.css` with the dark stage, responsive typography and wrapping, secondary mapping details, twelve high-luminance pitch-class colors, and reduced-motion rules; add the dark theme color to `index.html` and verify `npm test -- --run src/page.test.ts` passes.
+- [x] 2.3 Add failing fake-timer tests for the 120 ms release fade and removal, unchanged remaining chord tones, idle restoration, replay during fade, outgoing accessibility state, and `destroy()` cancellation; verify `npm test -- --run src/page.test.ts` fails before release handling exists.
+- [x] 2.4 Implement release timers, replay cancellation, idle transitions, and idempotent view cleanup in `src/page.ts`; verify `npm test -- --run src/page.test.ts` passes and no test finishes with pending view timers.
+- [x] 2.5 Update `README.md` and the on-page usage text to explain readable note and chord labels, pitch-class colors, release fades, and the idle prompt; verify the documented behavior matches `src/page.test.ts` and contains no note-history or staff-notation claims.
 
 ## 3. Browser Integration
 

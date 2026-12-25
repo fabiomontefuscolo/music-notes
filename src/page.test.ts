@@ -1,22 +1,210 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderInstrumentPage } from './page';
-import { KEY_PITCHES } from './pitch';
+import { getPitchForKey, KEY_PITCHES, type KeyPitch } from './pitch';
+
+const renderedViews: Array<ReturnType<typeof renderInstrumentPage>> = [];
+
+function setupPage() {
+  const root = document.createElement('main');
+  const view = renderInstrumentPage(root);
+  renderedViews.push(view);
+  return { root, view };
+}
+
+afterEach(() => {
+  for (const view of renderedViews) {
+    if ('destroy' in view && typeof view.destroy === 'function') view.destroy();
+  }
+  renderedViews.length = 0;
+  if (vi.isFakeTimers()) expect(vi.getTimerCount()).toBe(0);
+  vi.useRealTimers();
+});
+
+function pitches(...keys: string[]): KeyPitch[] {
+  return keys.map((key) => {
+    const pitch = getPitchForKey(key);
+    if (!pitch) throw new Error(`Missing test pitch: ${key}`);
+    return pitch;
+  });
+}
+
+function activeNoteElements(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-note-state="active"]'));
+}
+
+function activeNoteNames(root: HTMLElement): Array<string | null> {
+  return activeNoteElements(root).map((element) => element.textContent);
+}
+
+function noteElement(root: HTMLElement, pitch: KeyPitch): HTMLElement | null {
+  return root.querySelector<HTMLElement>(`[data-midi="${pitch.midi}"]`);
+}
 
 describe('instrument page', () => {
-  it('renders usage instructions and every shared key mapping', () => {
-    const root = document.createElement('main');
-
-    renderInstrumentPage(root);
+  it('retains usage instructions and every shared key mapping as secondary content', () => {
+    const { root } = setupPage();
 
     expect(root.querySelector('h1')?.textContent).toBe('Keyboard Instrument');
     expect(root.textContent).toContain(
-      'Hold one or more mapped keys to play notes together. Release a key to stop only its note; losing focus stops all notes.',
+      'Hold mapped keys to see and hear every active note. Colors identify pitch classes, released notes fade away, and the idle prompt returns after the last note. Losing focus clears all notes.',
     );
+    expect(root.querySelector('details summary')?.textContent).toBe('Keyboard mapping');
     expect(Array.from(root.querySelectorAll('li'), (item) => item.textContent)).toEqual(
       KEY_PITCHES.map(
         ({ key, name }) => `${key === ';' ? ';' : key.toUpperCase()} = ${name}`,
       ),
     );
     expect(root.querySelector('svg, canvas, [data-note-history]')).toBeNull();
+  });
+
+  it('opens with an idle now-playing stage and no pitch labels', () => {
+    const { root } = setupPage();
+
+    const stage = root.querySelector<HTMLElement>('[data-now-playing]');
+    expect(stage?.getAttribute('aria-label')).toBe('Now playing');
+    expect(stage?.dataset.noteCount).toBe('0');
+    expect(stage?.dataset.density).toBe('empty');
+    expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(false);
+    expect(activeNoteNames(root)).toEqual([]);
+  });
+
+  it.each([
+    ['a', 'C4'],
+    ['w', 'C#4'],
+  ])('shows the readable name and octave for %s', (key, expectedName) => {
+    const { root, view } = setupPage();
+
+    view.update(pitches(key));
+
+    expect(activeNoteNames(root)).toEqual([expectedName]);
+    expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(true);
+    const stage = root.querySelector<HTMLElement>('[data-now-playing]');
+    expect(stage?.dataset.noteCount).toBe('1');
+    expect(stage?.dataset.density).toBe('single');
+  });
+
+  it('sorts chords by pitch and reuses unchanged note elements', () => {
+    const { root, view } = setupPage();
+    view.update(pitches('d', 'a'));
+    const originalC = noteElement(root, pitches('a')[0]);
+    const originalE = noteElement(root, pitches('d')[0]);
+
+    view.update(pitches('s', 'd', 'a'));
+
+    expect(activeNoteNames(root)).toEqual(['C4', 'D4', 'E4']);
+    expect(noteElement(root, pitches('a')[0])).toBe(originalC);
+    expect(noteElement(root, pitches('d')[0])).toBe(originalE);
+    const stage = root.querySelector<HTMLElement>('[data-now-playing]');
+    expect(stage?.dataset.noteCount).toBe('3');
+    expect(stage?.dataset.density).toBe('group');
+  });
+
+  it('renders all seventeen pitches and all twelve pitch-class identities', () => {
+    const { root, view } = setupPage();
+
+    view.update([...KEY_PITCHES].reverse());
+
+    expect(activeNoteNames(root)).toEqual(KEY_PITCHES.map(({ name }) => name));
+    const pitchClasses = activeNoteElements(root).map((element) => element.dataset.pitchClass);
+    expect(new Set(pitchClasses)).toEqual(
+      new Set(Array.from({ length: 12 }, (_, pitchClass) => String(pitchClass))),
+    );
+    const stage = root.querySelector<HTMLElement>('[data-now-playing]');
+    expect(stage?.dataset.noteCount).toBe('17');
+    expect(stage?.dataset.density).toBe('crowded');
+  });
+
+  it('shares pitch-class colors across octaves but not between accidentals', () => {
+    const { root, view } = setupPage();
+    view.update(pitches('a', 'w', 'k', 'o'));
+
+    expect(noteElement(root, pitches('a')[0])?.dataset.pitchClass).toBe('0');
+    expect(noteElement(root, pitches('k')[0])?.dataset.pitchClass).toBe('0');
+    expect(noteElement(root, pitches('w')[0])?.dataset.pitchClass).toBe('1');
+    expect(noteElement(root, pitches('o')[0])?.dataset.pitchClass).toBe('1');
+  });
+
+  describe('release lifecycle', () => {
+    it('fades only the released chord tone and removes it after 120 ms', () => {
+      vi.useFakeTimers();
+      const { root, view } = setupPage();
+      const [c, d, e] = pitches('a', 's', 'd');
+      view.update([c, d, e]);
+      const cElement = noteElement(root, c);
+      const dElement = noteElement(root, d);
+      const eElement = noteElement(root, e);
+
+      view.update([c, e]);
+
+      expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+      expect(noteElement(root, c)).toBe(cElement);
+      expect(noteElement(root, e)).toBe(eElement);
+      expect(cElement?.dataset.noteState).toBe('active');
+      expect(eElement?.dataset.noteState).toBe('active');
+      expect(noteElement(root, d)).toBe(dElement);
+      expect(dElement?.dataset.noteState).toBe('released');
+      expect(dElement?.getAttribute('aria-hidden')).toBe('true');
+
+      vi.advanceTimersByTime(119);
+      expect(noteElement(root, d)).toBe(dElement);
+      vi.advanceTimersByTime(1);
+
+      expect(noteElement(root, d)).toBeNull();
+      expect(activeNoteNames(root)).toEqual(['C4', 'E4']);
+      expect(root.querySelector<HTMLElement>('[data-idle]')?.hidden).toBe(true);
+    });
+
+    it('restores the idle prompt only after the final note fades', () => {
+      vi.useFakeTimers();
+      const { root, view } = setupPage();
+      const [c] = pitches('a');
+      const idle = root.querySelector<HTMLElement>('[data-idle]');
+      view.update([c]);
+
+      view.update([]);
+
+      expect(idle?.hidden).toBe(true);
+      expect(activeNoteNames(root)).toEqual([]);
+      vi.advanceTimersByTime(119);
+      expect(noteElement(root, c)).not.toBeNull();
+      expect(idle?.hidden).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(noteElement(root, c)).toBeNull();
+      expect(idle?.hidden).toBe(false);
+    });
+
+    it('cancels a pending removal when the same note is replayed', () => {
+      vi.useFakeTimers();
+      const { root, view } = setupPage();
+      const [c] = pitches('a');
+      view.update([c]);
+      const originalElement = noteElement(root, c);
+      view.update([]);
+      vi.advanceTimersByTime(60);
+
+      view.update([c]);
+
+      expect(noteElement(root, c)).toBe(originalElement);
+      expect(originalElement?.dataset.noteState).toBe('active');
+      expect(originalElement?.getAttribute('aria-hidden')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+      vi.advanceTimersByTime(120);
+      expect(noteElement(root, c)).toBe(originalElement);
+      expect(activeNoteNames(root)).toEqual(['C4']);
+    });
+
+    it('cancels release timers and is safe to destroy more than once', () => {
+      vi.useFakeTimers();
+      const { view } = setupPage();
+      view.update(pitches('a'));
+      view.update([]);
+      expect(vi.getTimerCount()).toBe(1);
+
+      view.destroy();
+      view.destroy();
+
+      expect(vi.getTimerCount()).toBe(0);
+      expect(() => vi.runAllTimers()).not.toThrow();
+    });
   });
 });
