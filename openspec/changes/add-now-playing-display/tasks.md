@@ -2,8 +2,8 @@
 
 ## 1. Active-Note Observation
 
-- [ ] 1.1 Add failing `src/instrument.test.ts` cases for an immediate empty snapshot, MIDI-sorted updates after out-of-order key presses, independent removal, no emission for ignored or empty transitions, release-all, fresh arrays, and unsubscription; verify `npm test -- --run src/instrument.test.ts` fails because observation is not implemented.
-- [ ] 1.2 Implement the typed subscription and immutable active-pitch snapshots in `src/instrument.ts` without changing `NotePlayer`; verify `npm test -- --run src/instrument.test.ts src/app.test.ts src/audio.test.ts` passes.
+- [x] 1.1 Add failing `src/instrument.test.ts` cases for an immediate empty snapshot, MIDI-sorted updates after out-of-order key presses, independent removal, no emission for ignored or empty transitions, release-all, fresh arrays, and unsubscription; verify `npm test -- --run src/instrument.test.ts` fails because observation is not implemented.
+- [x] 1.2 Implement the typed subscription and immutable active-pitch snapshots in `src/instrument.ts` without changing `NotePlayer`; verify `npm test -- --run src/instrument.test.ts src/app.test.ts src/audio.test.ts` passes.
 
 ## 2. Now-Playing View and Styling
 

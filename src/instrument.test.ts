@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WebAudioNotePlayer } from './audio';
 import { InstrumentController } from './instrument';
-import { getFrequency, getPitchForKey } from './pitch';
+import { getFrequency, getPitchForKey, type KeyPitch } from './pitch';
 import { FakeAudioContext } from './test/fake-audio-context';
 
 function setup() {
@@ -17,6 +17,10 @@ function clearEnvelopes(context: FakeAudioContext) {
     gain.gain.setValueAtTime.mockClear();
     gain.gain.linearRampToValueAtTime.mockClear();
   }
+}
+
+function snapshotNames(snapshots: Array<readonly KeyPitch[]>) {
+  return snapshots.map((snapshot) => snapshot.map(({ name }) => name));
 }
 
 describe('InstrumentController', () => {
@@ -117,5 +121,92 @@ describe('InstrumentController', () => {
     for (const gain of context.gains) {
       expect(gain.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
     }
+  });
+
+  describe('active-pitch observation', () => {
+    it('starts empty and emits fresh MIDI-sorted snapshots', () => {
+      const { controller } = setup();
+      const snapshots: Array<readonly KeyPitch[]> = [];
+      controller.subscribe((pitches) => snapshots.push(pitches));
+
+      expect(snapshotNames(snapshots)).toEqual([[]]);
+
+      controller.keyDown('d');
+      controller.keyDown('a');
+      controller.keyDown('s');
+
+      expect(snapshotNames(snapshots)).toEqual([
+        [],
+        ['E4'],
+        ['C4', 'E4'],
+        ['C4', 'D4', 'E4'],
+      ]);
+      expect(new Set(snapshots).size).toBe(snapshots.length);
+    });
+
+    it('removes only the released pitch from the next snapshot', () => {
+      const { controller } = setup();
+      controller.keyDown('d');
+      controller.keyDown('a');
+      controller.keyDown('s');
+      const snapshots: Array<readonly KeyPitch[]> = [];
+      controller.subscribe((pitches) => snapshots.push(pitches));
+
+      expect(snapshotNames(snapshots)).toEqual([['C4', 'D4', 'E4']]);
+      snapshots.length = 0;
+      controller.keyUp('s');
+
+      expect(snapshotNames(snapshots)).toEqual([['C4', 'E4']]);
+    });
+
+    it('does not emit for ignored or empty transitions', () => {
+      const { controller } = setup();
+      const snapshots: Array<readonly KeyPitch[]> = [];
+      controller.subscribe((pitches) => snapshots.push(pitches));
+      snapshots.length = 0;
+
+      controller.releaseAllNotes();
+      controller.keyDown('z');
+      controller.keyUp('z');
+      expect(snapshots).toEqual([]);
+
+      controller.keyDown('a');
+      expect(snapshotNames(snapshots)).toEqual([['C4']]);
+      snapshots.length = 0;
+      controller.keyDown('A');
+      controller.keyUp('d');
+
+      expect(snapshots).toEqual([]);
+    });
+
+    it('emits one empty snapshot when release-all clears active pitches', () => {
+      const { controller } = setup();
+      controller.keyDown('a');
+      controller.keyDown('s');
+      const snapshots: Array<readonly KeyPitch[]> = [];
+      controller.subscribe((pitches) => snapshots.push(pitches));
+      snapshots.length = 0;
+
+      controller.releaseAllNotes();
+      controller.releaseAllNotes();
+      controller.keyUp('a');
+      controller.keyUp('s');
+
+      expect(snapshotNames(snapshots)).toEqual([[]]);
+    });
+
+    it('stops emitting after unsubscription', () => {
+      const { controller } = setup();
+      const snapshots: Array<readonly KeyPitch[]> = [];
+      const unsubscribe = controller.subscribe((pitches) => snapshots.push(pitches));
+      snapshots.length = 0;
+
+      unsubscribe();
+      controller.keyDown('a');
+      controller.keyUp('a');
+      controller.releaseAllNotes();
+
+      expect(snapshots).toEqual([]);
+    });
   });
 });
