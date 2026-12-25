@@ -12,7 +12,7 @@ export function bindKeyboardInstrument(
     controller.keyDown(event.key);
   };
   const onKeyUp = (event: KeyboardEvent) => controller.keyUp(event.key);
-  const onBlur = () => controller.releaseActiveNote();
+  const onBlur = () => controller.releaseAllNotes();
 
   target.addEventListener('keydown', onKeyDown);
   target.addEventListener('keyup', onKeyUp);

@@ -1,6 +1,6 @@
 # Keyboard Note Playback
 
-A minimal desktop-browser instrument that maps computer-keyboard keys to chromatic pitches from C4 through E5. It uses synthesized Web Audio and plays one note at a time.
+A minimal desktop-browser instrument that maps computer-keyboard keys to chromatic pitches from C4 through E5. It uses independent synthesized Web Audio voices to play notes simultaneously.
 
 ## Run
 
@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite in a desktop browser. Hold a mapped key to play its note; release that key to stop. Starting another mapped key replaces the current note. Letter keys work in either case.
+Open the local URL printed by Vite in a desktop browser. Hold one or more mapped keys to sound their notes together. Releasing a key stops only its note while the other held notes continue. If the browser window loses focus, all active notes stop. Letter keys work in either case.
+
+Simultaneous playback depends on the keyboard and browser delivering every key event. Some keyboards cannot report certain combinations because of ghosting or limited key rollover; try a different combination or keyboard if a chord does not register.
 
  |   Key  |   Pitch  |   Key  |   Pitch  |
  |   ---  |   ---    |   ---  |   ---    |

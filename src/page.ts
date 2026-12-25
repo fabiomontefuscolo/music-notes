@@ -5,7 +5,8 @@ export function renderInstrumentPage(root: HTMLElement): void {
   heading.textContent = 'Keyboard Instrument';
 
   const usage = document.createElement('p');
-  usage.textContent = 'Hold a mapped key to play its note; release it to stop.';
+  usage.textContent =
+    'Hold one or more mapped keys to play notes together. Release a key to stop only its note; losing focus stops all notes.';
 
   const mapping = document.createElement('ul');
   mapping.setAttribute('aria-label', 'Keyboard to pitch mapping');

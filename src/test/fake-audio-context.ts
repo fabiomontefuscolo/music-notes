@@ -30,16 +30,25 @@ export class FakeAudioContext {
   currentTime = 10;
   state: AudioContextState = 'running';
   destination = {} as AudioNode;
-  oscillator = new FakeOscillatorNode();
-  gain = new FakeGainNode();
+  oscillators: FakeOscillatorNode[] = [];
+  gains: FakeGainNode[] = [];
 
   resume = vi.fn(() => {
     this.state = 'running';
     return Promise.resolve();
   });
 
-  createOscillator = vi.fn(() => this.oscillator as unknown as OscillatorNode);
-  createGain = vi.fn(() => this.gain as unknown as GainNode);
+  createOscillator = vi.fn(() => {
+    const oscillator = new FakeOscillatorNode();
+    this.oscillators.push(oscillator);
+    return oscillator as unknown as OscillatorNode;
+  });
+
+  createGain = vi.fn(() => {
+    const gain = new FakeGainNode();
+    this.gains.push(gain);
+    return gain as unknown as GainNode;
+  });
 
   asAudioContext(): AudioContext {
     return this as unknown as AudioContext;

@@ -9,7 +9,9 @@ describe('instrument page', () => {
     renderInstrumentPage(root);
 
     expect(root.querySelector('h1')?.textContent).toBe('Keyboard Instrument');
-    expect(root.textContent).toContain('Hold a mapped key to play its note; release it to stop.');
+    expect(root.textContent).toContain(
+      'Hold one or more mapped keys to play notes together. Release a key to stop only its note; losing focus stops all notes.',
+    );
     expect(Array.from(root.querySelectorAll('li'), (item) => item.textContent)).toEqual(
       KEY_PITCHES.map(
         ({ key, name }) => `${key === ';' ? ';' : key.toUpperCase()} = ${name}`,
