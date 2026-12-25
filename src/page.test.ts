@@ -29,7 +29,11 @@ function pitches(...keys: string[]): KeyPitch[] {
 }
 
 function activeNoteElements(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>('[data-note-state="active"]'));
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(
+      '[data-visualization="labels"] [data-note-state="active"]',
+    ),
+  );
 }
 
 function activeNoteNames(root: HTMLElement): Array<string | null> {
@@ -37,7 +41,9 @@ function activeNoteNames(root: HTMLElement): Array<string | null> {
 }
 
 function noteElement(root: HTMLElement, pitch: KeyPitch): HTMLElement | null {
-  return root.querySelector<HTMLElement>(`[data-midi="${pitch.midi}"]`);
+  return root.querySelector<HTMLElement>(
+    `[data-visualization="labels"] [data-midi="${pitch.midi}"]`,
+  );
 }
 
 describe('instrument page', () => {
@@ -313,7 +319,7 @@ describe('instrument page', () => {
       const { view } = setupPage();
       view.update(pitches('a'));
       view.update([]);
-      expect(vi.getTimerCount()).toBe(1);
+      expect(vi.getTimerCount()).toBe(2);
 
       view.destroy();
       view.destroy();

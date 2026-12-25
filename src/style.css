@@ -83,7 +83,101 @@ body {
 }
 
 .staff-playing {
+  --staff-space: clamp(2rem, 5vmin, 3.5rem);
+  --staff-note-size: calc(var(--staff-space) * 0.9);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  width: 100%;
   min-height: 50vh;
+}
+
+.staff-score {
+  position: relative;
+  width: min(100%, 64rem);
+  height: calc(var(--staff-space) * 6.5);
+}
+
+.staff-lines,
+.staff-notes {
+  position: absolute;
+  inset: 0;
+}
+
+.staff-line {
+  position: absolute;
+  right: 0;
+  bottom: calc(
+    var(--staff-space) * 1.75 + var(--staff-step) * var(--staff-space) * 0.5
+  );
+  left: 0;
+  height: 2px;
+  background: #66718a;
+  transform: translateY(50%);
+}
+
+.staff-clef {
+  position: absolute;
+  bottom: calc(var(--staff-space) * 1.25);
+  left: 5%;
+  color: #aab4c8;
+  font-family: serif;
+  font-size: calc(var(--staff-space) * 3.5);
+  line-height: 1;
+}
+
+.staff-note {
+  position: absolute;
+  bottom: calc(
+    var(--staff-space) * 1.75 + var(--staff-step) * var(--staff-space) * 0.5
+  );
+  left: calc(50% + var(--note-slot, 0) * var(--staff-space));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--staff-note-size);
+  height: var(--staff-note-size);
+  border-radius: 50%;
+  background: var(--note-color);
+  color: #090b12;
+  font-size: calc(var(--staff-space) * 0.36);
+  font-weight: 800;
+  line-height: 1;
+  opacity: 1;
+  transform: translate(-50%, 50%);
+  transition: opacity 500ms ease;
+}
+
+.staff-note[data-ledger="true"]::before,
+.staff-note[data-ledger="true"]::after {
+  position: absolute;
+  top: 50%;
+  width: 25%;
+  height: 2px;
+  background: #66718a;
+  content: "";
+  transform: translateY(-50%);
+}
+
+.staff-note[data-ledger="true"]::before {
+  right: 100%;
+}
+
+.staff-note[data-ledger="true"]::after {
+  left: 100%;
+}
+
+.staff-note[data-note-state="released"] {
+  opacity: 0;
+}
+
+.staff-idle {
+  margin: 0;
+  color: #aab4c8;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  letter-spacing: 0.04em;
+  text-align: center;
 }
 
 .now-playing {

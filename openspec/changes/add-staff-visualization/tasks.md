@@ -10,7 +10,7 @@
 
 ## 3. Staff visualization
 
-- [ ] 3.1 Add failing `src/staff-view.test.ts` cases for the five-line treble staff, E4/F5 boundaries, C4 ledger and D4 positions, E5 top space, D#4 fixed letter placement, case-based labels, exact accessible pitch names, and shared colors; implement the staff renderer and verify these tests plus the existing page tests pass.
+- [x] 3.1 Add failing `src/staff-view.test.ts` cases for the five-line treble staff, E4/F5 boundaries, C4 ledger and D4 positions, E5 top space, D#4 fixed letter placement, case-based labels, exact accessible pitch names, and shared colors; implement the staff renderer and verify these tests plus the existing page tests pass.
 - [ ] 3.2 Add failing chord-layout cases for centered clusters, adjacent-note and same-position accidental collisions, stable layouts during fades, and all seventeen pitches; implement center-out collision slots and responsive staff metrics, then verify `npm test -- --run src/staff-view.test.ts` passes with no logical circle intersections.
 - [ ] 3.3 Add failing staff release, replay, idle, reduced-motion, focus-loss, and destruction tests; complete the shared lifecycle and staff styling, then verify the staff, page, instrument, and app suites pass with no leaked timers or post-destroy updates.
 - [ ] 3.4 Add failing app integration cases proving that switching to Staff and back with `A`, `E`, and `G` held displays `C`, `D#`, and `G` without adding, changing, or releasing audio voices; implement any missing wiring and verify `npm test -- --run src/app.test.ts` passes.

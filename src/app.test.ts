@@ -49,7 +49,9 @@ function frequency(value: string) {
 
 function activeNoteNames(root: HTMLElement): Array<string | null> {
   return Array.from(
-    root.querySelectorAll<HTMLElement>('[data-note-state="active"]'),
+    root.querySelectorAll<HTMLElement>(
+      '[data-visualization="labels"] [data-note-state="active"]',
+    ),
     (element) => element.textContent,
   );
 }

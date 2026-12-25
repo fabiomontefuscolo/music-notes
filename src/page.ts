@@ -1,6 +1,7 @@
 import { renderLabelView } from './label-view';
 import type { NoteView } from './note-elements';
-import { KEY_PITCHES } from './pitch';
+import { KEY_PITCHES, type KeyPitch } from './pitch';
+import { renderStaffView } from './staff-view';
 
 export type InstrumentPageView = NoteView;
 
@@ -14,10 +15,7 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   heading.textContent = 'Keyboard Instrument';
 
   const labelView = renderLabelView();
-  const staffContainer = document.createElement('section');
-  staffContainer.className = 'staff-playing';
-  staffContainer.setAttribute('aria-label', 'Now playing on treble staff');
-  staffContainer.dataset.visualization = 'staff';
+  const staffView = renderStaffView();
 
   const visualizationChoices = document.createElement('div');
   visualizationChoices.className = 'visualization-choices';
@@ -57,7 +55,7 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
     heading,
     visualizationChoices,
     labelView.element,
-    staffContainer,
+    staffView.element,
     usage,
     mappingDetails,
   );
@@ -68,7 +66,7 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
     if (destroyed) return;
     const labelsSelected = visualization === 'labels';
     labelView.element.hidden = !labelsSelected;
-    staffContainer.hidden = labelsSelected;
+    staffView.element.hidden = labelsSelected;
     labelsButton.setAttribute('aria-pressed', String(labelsSelected));
     staffButton.setAttribute('aria-pressed', String(!labelsSelected));
   }
@@ -79,15 +77,22 @@ export function renderInstrumentPage(root: HTMLElement): InstrumentPageView {
   staffButton.addEventListener('click', onStaffClick);
   selectVisualization('labels');
 
+  function update(notes: readonly KeyPitch[]): void {
+    if (destroyed) return;
+    labelView.update(notes);
+    staffView.update(notes);
+  }
+
   function destroy(): void {
     if (destroyed) return;
     destroyed = true;
     labelsButton.removeEventListener('click', onLabelsClick);
     staffButton.removeEventListener('click', onStaffClick);
     labelView.destroy();
+    staffView.destroy();
   }
 
-  return { update: labelView.update, destroy };
+  return { update, destroy };
 }
 
 function createVisualizationButton(
