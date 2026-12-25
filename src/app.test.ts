@@ -34,7 +34,7 @@ function setupVisualIntegration() {
     unbind();
     root.remove();
   };
-  return { root };
+  return { root, context };
 }
 
 function key(type: 'keydown' | 'keyup', value: string, init: KeyboardEventInit = {}) {
@@ -328,6 +328,55 @@ describe('now-playing browser integration', () => {
     expect(activeNoteNames(root)).toEqual(['C']);
     expect(root.querySelector<HTMLElement>('[data-midi="60"]')).toBe(originalNote);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('switches between Staff and Labels without altering a sounding chord', () => {
+    const { root, context } = setupVisualIntegration();
+    const labelsButton = root.querySelector<HTMLButtonElement>(
+      '[data-visualization-choice="labels"]',
+    );
+    const staffButton = root.querySelector<HTMLButtonElement>('[data-visualization-choice="staff"]');
+    key('keydown', 'a');
+    key('keydown', 'e');
+    key('keydown', 'g');
+    context.createOscillator.mockClear();
+    context.createGain.mockClear();
+    clearEnvelopes(context);
+    for (const oscillator of context.oscillators) {
+      oscillator.frequency.setValueAtTime.mockClear();
+      oscillator.start.mockClear();
+    }
+
+    staffButton?.click();
+
+    expect(activeStaffNoteNames(root)).toEqual(['C', 'D#', 'G']);
+    expect(context.createOscillator).not.toHaveBeenCalled();
+    expect(context.createGain).not.toHaveBeenCalled();
+    for (const oscillator of context.oscillators) {
+      expect(oscillator.frequency.setValueAtTime).not.toHaveBeenCalled();
+      expect(oscillator.start).not.toHaveBeenCalled();
+    }
+    for (const gain of context.gains) {
+      expect(gain.gain.linearRampToValueAtTime).not.toHaveBeenCalled();
+      expect(gain.gain.cancelScheduledValues).not.toHaveBeenCalled();
+    }
+
+    labelsButton?.click();
+
+    expect(activeNoteNames(root)).toEqual(['C', 'D#', 'G']);
+    expect(activeStaffNoteNames(root)).toEqual(['C', 'D#', 'G']);
+    expect(context.createOscillator).not.toHaveBeenCalled();
+    expect(context.createGain).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+
+    key('keyup', 'e');
+    expect(context.gains[1].gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      0,
+      expect.any(Number),
+    );
+    for (const index of [0, 2]) {
+      expect(context.gains[index].gain.linearRampToValueAtTime).not.toHaveBeenCalled();
+    }
   });
 
   it('fades every staff circle on blur and restores the empty staff', () => {
