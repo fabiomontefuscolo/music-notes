@@ -10,8 +10,8 @@
 
 ## 3. Playback core
 
-- [ ] 3.1 Test-first the Web Audio boundary for lazy context creation, suspended-context resume, rejected-resume handling, note frequency, gain attack/release, and one persistent oscillator; implement the adapter and verify its tests pass using only an AudioContext test double.
-- [ ] 3.2 Add failing controller tests for second-key note replacement, active-key release, and inactive-key release, then implement active-key ownership with the real pitch model and audio adapter and verify the tests pass.
+- [x] 3.1 Test-first the Web Audio boundary for lazy context creation, suspended-context resume, rejected-resume handling, note frequency, gain attack/release, and one persistent oscillator; implement the adapter and verify its tests pass using only an AudioContext test double.
+- [x] 3.2 Add failing controller tests for second-key note replacement, active-key release, and inactive-key release, then implement active-key ownership with the real pitch model and audio adapter and verify the tests pass.
 
 ## 4. Browser interaction
 
