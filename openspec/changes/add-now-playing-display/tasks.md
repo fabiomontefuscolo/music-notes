@@ -20,5 +20,5 @@
 
 ## 4. Integration Verification
 
-- [ ] 4.1 Run `npm run typecheck`, `npm test -- --run`, `npm run build`, `openspec validate add-now-playing-display --strict`, and `openspec validate --specs --strict`; verify every command succeeds.
-- [ ] 4.2 Exercise the built app in a real Chromium browser at wide and narrow desktop sizes; verify idle, single accidental, reversed-input chord, independent release, replay during fade, blur, synthetic seventeen-note layout, pitch-class colors, reduced motion, and no console errors or overlapping labels.
+- [x] 4.1 Run `npm run typecheck`, `npm test -- --run`, `npm run build`, `openspec validate add-now-playing-display --strict`, and `openspec validate --specs --strict`; verify every command succeeds.
+- [x] 4.2 Exercise the built app in a real Chromium browser at wide and narrow desktop sizes; verify idle, single accidental, reversed-input chord, independent release, replay during fade, blur, synthetic seventeen-note layout, pitch-class colors, reduced motion, and no console errors or overlapping labels.
