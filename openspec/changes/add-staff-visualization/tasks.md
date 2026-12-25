@@ -14,7 +14,7 @@
 - [x] 3.2 Add failing chord-layout cases for centered clusters, adjacent-note and same-position accidental collisions, stable layouts during fades, and all seventeen pitches; implement center-out collision slots and responsive staff metrics, then verify `npm test -- --run src/staff-view.test.ts` passes with no logical circle intersections.
 - [x] 3.3 Add failing staff release, replay, idle, reduced-motion, focus-loss, and destruction tests; complete the shared lifecycle and staff styling, then verify the staff, page, instrument, and app suites pass with no leaked timers or post-destroy updates.
 - [x] 3.4 Add failing app integration cases proving that switching to Staff and back with `A`, `E`, and `G` held displays `C`, `D#`, and `G` without adding, changing, or releasing audio voices; implement any missing wiring and verify `npm test -- --run src/app.test.ts` passes.
-- [ ] 3.5 Document the selector, staff placement, release behavior, session-only preference, and fixed-sharp `C D# G` limitation in `README.md`; verify the instructions match the implemented controls and keyboard mapping.
+- [x] 3.5 Document the selector, staff placement, release behavior, session-only preference, and fixed-sharp `C D# G` limitation in `README.md`; verify the instructions match the implemented controls and keyboard mapping.
 
 ## 4. Integration verification
 

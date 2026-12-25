@@ -9,9 +9,17 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite in a desktop browser. Hold one or more mapped keys to see and hear their notes together. The central display orders simultaneous pitches from low to high and uses ABC-style letter case instead of numeric octave suffixes: uppercase labels such as `C` and `C#` are octave 4, while lowercase labels such as `c` and `c#` are octave 5. Twelve stable colors identify pitch classes, so `C` and `c` share a color while letter case distinguishes the octave.
+Open the local URL printed by Vite in a desktop browser. Hold one or more mapped keys to see and hear their notes together. Letter keys work in either case.
 
-Releasing a key stops only its note and fades its label for 500 ms (half a second) while the other held notes continue. After the final label fades, the display returns to its idle prompt rather than retaining the last chord. If the browser window loses focus, all active notes stop and their labels clear. Letter keys work in either case.
+Use the **Visualization** controls above the stage to choose **Labels** or **Staff**. Tab to a choice and activate it with Enter or Space. Labels is the default on every page load; a Staff selection lasts only until reload. Switching views does not interrupt sounding notes.
+
+**Labels** orders simultaneous pitches from low to high and uses ABC-style letter case instead of numeric octave suffixes: uppercase labels such as `C` and `C#` are octave 4, while lowercase labels such as `c` and `c#` are octave 5. Twelve stable colors identify pitch classes, so `C` and `c` share a color while letter case distinguishes the octave.
+
+**Staff** places the same case-based labels inside solid pitch-colored circles on a centered five-line treble staff. E4 is the bottom line and F5 the top line; C4 and C#4 use one ledger line below it, D4 is immediately below the staff, and E5 is in the top space. Simultaneous notes form a centered chord cluster, with horizontal offsets where necessary to keep adjacent notes and accidentals readable. The empty staff remains visible when idle.
+
+The staff reuses the keyboard's fixed sharp spellings rather than inferring harmony. For example, holding `A`, `E`, and `G` sounds a C-minor triad but displays `C D# G`, not `C Eb G`. [Chord-aware enharmonic spelling](https://github.com/fabiomontefuscolo/music-notes/issues/1) is tracked separately.
+
+Releasing a key stops only its note and fades its label or circle for 500 ms (half a second) while the other held notes continue. Reduced-motion preferences disable the animation without changing note playback or cleanup. After the final note leaves, the display returns to its idle prompt rather than retaining the last chord. If the browser window loses focus, all active notes stop and their visuals clear.
 
 Simultaneous playback depends on the keyboard and browser delivering every key event. Some keyboards cannot report certain combinations because of ghosting or limited key rollover; try a different combination or keyboard if a chord does not register.
 
