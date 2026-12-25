@@ -15,8 +15,8 @@
 
 ## 4. Browser interaction
 
-- [ ] 4.1 Add failing DOM-level tests for mapped keydown/keyup, letter-case normalization, auto-repeat, unmapped keys, Ctrl/Meta/Alt filtering, audio unlocking, and window blur; wire the real controller and audio adapter to browser events and verify the tests pass.
-- [ ] 4.2 Add the minimal page and README usage instructions from the shared key mapping, including development and test commands; verify the documented commands work and the page presents no notation or note-history UI.
+- [x] 4.1 Add failing DOM-level tests for mapped keydown/keyup, letter-case normalization, auto-repeat, unmapped keys, Ctrl/Meta/Alt filtering, audio unlocking, and window blur; wire the real controller and audio adapter to browser events and verify the tests pass.
+- [x] 4.2 Add the minimal page and README usage instructions from the shared key mapping, including development and test commands; verify the documented commands work and the page presents no notation or note-history UI.
 
 ## 5. Integration verification
 

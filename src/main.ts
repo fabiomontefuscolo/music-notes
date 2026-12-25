@@ -1,5 +1,10 @@
+import { bindKeyboardInstrument } from './app';
+import { renderInstrumentPage } from './page';
+
 const app = document.querySelector<HTMLElement>('#app');
 
 if (app) {
-  app.textContent = 'Keyboard Instrument';
+  renderInstrumentPage(app);
 }
+
+bindKeyboardInstrument(window);

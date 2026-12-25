@@ -16,8 +16,13 @@ export class InstrumentController {
 
   keyUp(key: string): void {
     if (!this.activeKey || getPitchForKey(key)?.key !== this.activeKey) return;
+    this.releaseActiveNote();
+  }
 
-    this.player.noteOff();
+  releaseActiveNote(): void {
+    if (!this.activeKey) return;
+
     this.activeKey = undefined;
+    this.player.noteOff();
   }
 }
