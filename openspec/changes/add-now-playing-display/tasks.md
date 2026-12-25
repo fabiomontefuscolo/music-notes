@@ -22,3 +22,10 @@
 
 - [x] 4.1 Run `npm run typecheck`, `npm test -- --run`, `npm run build`, `openspec validate add-now-playing-display --strict`, and `openspec validate --specs --strict`; verify every command succeeds.
 - [x] 4.2 Exercise the built app in a real Chromium browser at wide and narrow desktop sizes; verify idle, single accidental, reversed-input chord, independent release, replay during fade, blur, synthetic seventeen-note layout, pitch-class colors, reduced motion, and no console errors or overlapping labels.
+
+## 5. Accessibility Refinements
+
+- [ ] 5.1 Update `src/page.test.ts` and `src/app.test.ts` with failing expectations for suffix-free pitch-class labels, twelve labels from seventeen inputs, merged octave labels that survive either single-octave keyup, and exact 500 ms fade boundaries; verify both test commands fail against the current octave-specific 120 ms behavior.
+- [ ] 5.2 Implement pitch-class-keyed labels and release timers in `src/page.ts` and the 500 ms transition in `src/style.css` without changing audio or octave-specific mapping content; verify `npm test -- --run src/page.test.ts src/app.test.ts` passes.
+- [ ] 5.3 Update `README.md` and on-page usage text for suffix-free labels, merged octaves, and the half-second fade; verify the documented behavior matches `src/page.test.ts` and retains exact octaves only in the keyboard mapping.
+- [ ] 5.4 Run `npm run typecheck`, `npm test -- --run`, `npm run build`, and both strict OpenSpec validations, then exercise the built app in Chromium at wide and narrow desktop sizes; verify suffix-free labels, merged octave lifecycles in both keyup orders, the 500 ms computed fade, twelve non-overlapping labels from seventeen inputs, reduced motion, and no console errors.

@@ -2,14 +2,14 @@
 
 ## Why
 
-The instrument gives no visual identification of played pitches, so its feedback is limited to sound and color cannot yet reinforce musical meaning. A lightweight now-playing display can teach note names and octaves immediately without taking on the timing and engraving complexity of staff notation.
+The instrument gives no visual identification of played pitches, so its feedback is limited to sound and color cannot yet reinforce musical meaning. A lightweight now-playing display can teach note names and provide accessible release feedback without taking on the timing and engraving complexity of staff notation.
 
 ## What Changes
 
-- Add a dark, responsive stage with a large central display of every currently sounding pitch.
-- Show one note prominently and present chords as an adaptive group ordered from low to high.
-- Label every note with its pitch name and octave, using twelve stable pitch-class colors as redundant visual cues.
-- Fade released notes out without retaining the last chord or building a history trail, and show a subdued idle prompt when nothing sounds.
+- Add a dark, responsive stage with a large central display of every currently sounding pitch class.
+- Show one note prominently and present chords as an adaptive group in chromatic pitch-class order.
+- Label every active pitch class without octave suffixes, merge octaves of the same class, and use twelve stable colors as redundant visual cues.
+- Fade released labels for 500 ms without retaining the last chord or building a history trail, and show a subdued idle prompt when nothing sounds.
 - Clear visual note activity on focus loss consistently with audio playback.
 - Preserve the existing keyboard mapping, polyphonic synthesis, key filtering, and release behavior.
 - Exclude staff notation, rhythm, measures, scrolling scores, performance recording, and mobile input from this change.
