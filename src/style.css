@@ -322,7 +322,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .now-playing-note {
+  .now-playing-note,
+  .staff-note {
     transition: none;
   }
 }

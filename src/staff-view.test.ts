@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VisualizationView } from './note-elements';
 import { getPitchForKey, type KeyPitch } from './pitch';
@@ -187,5 +189,93 @@ describe('staff visualization', () => {
     expect(staffCircles(root)).toHaveLength(3);
     expectCenteredCluster(root);
     expectSeparatedCircles(root);
+  });
+
+  it('fades only the released chord tone and removes it after 500 ms', () => {
+    vi.useFakeTimers();
+    const { root, view } = setupStaff();
+    view.update(pitches('a', 'e', 'g'));
+    const cElement = staffNote(root, 'a');
+    const accidentalElement = staffNote(root, 'e');
+    const gElement = staffNote(root, 'g');
+    const originalSlots = staffCircles(root).map(({ midi, slot }) => ({ midi, slot }));
+
+    view.update(pitches('a', 'g'));
+
+    expect(activeStaffNames(root)).toEqual(['C', 'G']);
+    expect(staffNote(root, 'a')).toBe(cElement);
+    expect(staffNote(root, 'g')).toBe(gElement);
+    expect(accidentalElement?.dataset.noteState).toBe('released');
+    expect(accidentalElement?.getAttribute('aria-hidden')).toBe('true');
+    expect(staffCircles(root).map(({ midi, slot }) => ({ midi, slot }))).toEqual(originalSlots);
+
+    vi.advanceTimersByTime(499);
+    expect(staffNote(root, 'e')).toBe(accidentalElement);
+    vi.advanceTimersByTime(1);
+    expect(staffNote(root, 'e')).toBeNull();
+    expect(activeStaffNames(root)).toEqual(['C', 'G']);
+    expect(root.querySelector<HTMLElement>('[data-staff-idle]')?.hidden).toBe(true);
+  });
+
+  it('cancels removal when a fading staff note is replayed', () => {
+    vi.useFakeTimers();
+    const { root, view } = setupStaff();
+    view.update(pitches('a'));
+    const originalElement = staffNote(root, 'a');
+    view.update([]);
+    vi.advanceTimersByTime(250);
+
+    view.update(pitches('a'));
+
+    expect(staffNote(root, 'a')).toBe(originalElement);
+    expect(originalElement?.dataset.noteState).toBe('active');
+    expect(originalElement?.getAttribute('aria-hidden')).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(500);
+    expect(activeStaffNames(root)).toEqual(['C']);
+  });
+
+  it('keeps the staff visible and restores idle only after the final fade', () => {
+    vi.useFakeTimers();
+    const { root, view } = setupStaff();
+    const idle = root.querySelector<HTMLElement>('[data-staff-idle]');
+    view.update(pitches('a'));
+    expect(idle?.hidden).toBe(true);
+
+    view.update([]);
+
+    expect(idle?.hidden).toBe(true);
+    vi.advanceTimersByTime(499);
+    expect(staffNote(root, 'a')).not.toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(staffNote(root, 'a')).toBeNull();
+    expect(idle?.hidden).toBe(false);
+    expect(root.querySelectorAll('[data-staff-line]')).toHaveLength(5);
+  });
+
+  it('disables staff transitions when reduced motion is requested', () => {
+    const stylesheet = readFileSync(resolve(process.cwd(), 'src/style.css'), 'utf8');
+    const reducedMotionStyles = stylesheet.split('@media (prefers-reduced-motion: reduce)')[1];
+
+    expect(reducedMotionStyles).toBeDefined();
+    expect(reducedMotionStyles).toContain('.staff-note');
+    expect(reducedMotionStyles).toMatch(/\.staff-note[^{}]*\{[^}]*transition:\s*none/);
+  });
+
+  it('cancels timers and ignores updates after destruction', () => {
+    vi.useFakeTimers();
+    const { root, view } = setupStaff();
+    view.update(pitches('a'));
+    view.update([]);
+    expect(vi.getTimerCount()).toBe(1);
+
+    view.destroy();
+    view.update(pitches('a'));
+    view.destroy();
+
+    expect(vi.getTimerCount()).toBe(0);
+    expect(root.querySelectorAll('.staff-note')).toHaveLength(0);
+    expect(root.querySelector<HTMLElement>('[data-staff-idle]')?.hidden).toBe(false);
+    expect(() => vi.runAllTimers()).not.toThrow();
   });
 });

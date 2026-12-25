@@ -56,6 +56,15 @@ function activeNoteNames(root: HTMLElement): Array<string | null> {
   );
 }
 
+function activeStaffNoteNames(root: HTMLElement): Array<string | null> {
+  return Array.from(
+    root.querySelectorAll<HTMLElement>(
+      '[data-visualization="staff"] .staff-note[data-note-state="active"]',
+    ),
+    (element) => element.textContent,
+  );
+}
+
 function clearEnvelopes(context: FakeAudioContext) {
   for (const gain of context.gains) {
     gain.gain.cancelScheduledValues.mockClear();
@@ -319,6 +328,30 @@ describe('now-playing browser integration', () => {
     expect(activeNoteNames(root)).toEqual(['C']);
     expect(root.querySelector<HTMLElement>('[data-midi="60"]')).toBe(originalNote);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('fades every staff circle on blur and restores the empty staff', () => {
+    const { root } = setupVisualIntegration();
+    root.querySelector<HTMLButtonElement>('[data-visualization-choice="staff"]')?.click();
+    key('keydown', 'a');
+    key('keydown', 'e');
+    key('keydown', 'g');
+    expect(activeStaffNoteNames(root)).toEqual(['C', 'D#', 'G']);
+
+    window.dispatchEvent(new Event('blur'));
+
+    expect(activeStaffNoteNames(root)).toEqual([]);
+    expect(root.querySelectorAll('.staff-note[data-note-state="released"]')).toHaveLength(3);
+    vi.advanceTimersByTime(500);
+    expect(root.querySelectorAll('.staff-note')).toHaveLength(0);
+    expect(root.querySelector<HTMLElement>('[data-staff-idle]')?.hidden).toBe(false);
+    expect(root.querySelectorAll('[data-staff-line]')).toHaveLength(5);
+
+    window.dispatchEvent(new Event('focus'));
+    key('keyup', 'a');
+    key('keyup', 'e');
+    key('keyup', 'g');
+    expect(activeStaffNoteNames(root)).toEqual([]);
   });
 
   it('destroys the view and ignores later events when cleaned up', () => {
