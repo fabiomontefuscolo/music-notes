@@ -6,7 +6,7 @@
 
 ## 2. Pitch model
 
-- [ ] 2.1 Add failing exhaustive tests for all 17 key-to-pitch mappings and twelve-tone equal-temperament frequencies, including H=A4=440 Hz, then implement the ordered mapping and frequency calculation and verify the tests pass.
+- [x] 2.1 Add failing exhaustive tests for all 17 key-to-pitch mappings and twelve-tone equal-temperament frequencies, including H=A4=440 Hz, then implement the ordered mapping and frequency calculation and verify the tests pass.
 
 ## 3. Playback core
 
